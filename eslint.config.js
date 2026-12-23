@@ -35,6 +35,11 @@ export default tseslint.config(
     languageOptions: { globals: { console: 'readonly' } },
   },
   {
+    // Fake replies in tests read better on one line.
+    files: ['test/**/*.ts'],
+    rules: { 'max-len': ['warn', 220] },
+  },
+  {
     files: ['scripts/*.mjs'],
     languageOptions: { globals: { console: 'readonly', URL: 'readonly' } },
   },

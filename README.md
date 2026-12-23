@@ -14,14 +14,10 @@ Your utility's electric usage in Apple Home.
 
 </div>
 
-Many utilities use Opower to run their usage pages. Homebridge Opower signs in to your utility account, downloads your usage from Opower, and publishes it to Apple Home.
-
-**Supported:** Evergy.
-
-**Untested:** Burbank Water and Power, Clark Public Utilities, Glendale Water and Power, NIPSCO and Rhode Island Energy. Each stays untested until someone reports that it works.
+Homebridge Opower signs in to your utility account, downloads your usage from Opower (the service behind many utilities' usage pages), and publishes it to Apple Home. It started as [Homebridge Evergy](https://github.com/tech4life2015/homebridge-evergy) and now covers 30 utilities.
 
 > [!TIP]
-> **Use one of these, or a utility that isn't listed?** Please [check your utility](docs/utilities.md#check-a-utility) and tell us whether it works. Reports that it works are as useful as problem reports. You can also [ask for a new utility](https://github.com/tech4life2015/homebridge-opower/issues/new?template=add-utility.yml).
+> **Evergy is the only utility reported working so far.** The other 29 stay **untested** until someone with an account reports back. If you use one, please [check it and tell us how it went](docs/utilities.md#check-a-utility), even when everything works.
 
 > [!NOTE]
 > **Built with AI.** The code is developed by [Claude Code](https://claude.com/claude-code), and tested and used by humans.
@@ -41,6 +37,21 @@ Many utilities use Opower to run their usage pages. Homebridge Opower signs in t
 | **Electricity meter** | Apple Home's Energy view | iOS 27, Homebridge 2.5 or later, Matter turned on |
 | **Usage history** by day and month, with cost | The plugin's settings in Homebridge | Homebridge UI |
 | **Every hour as a CSV file** | Your Homebridge server | Nothing else |
+
+## Supported utilities
+
+| Utility | Sign-in code | Status |
+| --- | --- | --- |
+| Evergy | No | Working |
+| AEP Ohio, AEP Texas, Appalachian Power, Indiana Michigan Power, Kentucky Power, PSO, SWEPCO | No | Untested |
+| Burbank Water and Power, Clark Public Utilities, Glendale Water and Power, NIPSCO, Rhode Island Energy | No | Untested |
+| Duquesne Light, Puget Sound Energy, Lafayette Utilities System, SMECO | No | Untested |
+| Seattle City Light, SMUD, AES Indiana | No | Untested |
+| ComEd, BGE, PECO, Pepco, Delmarva Power, Atlantic City Electric | Yes, now and then | Untested |
+| PG&E, Eversource | On a new device | Untested |
+| Con Edison, Orange and Rockland | With two-step sign-in on, from an authenticator key | Untested |
+
+[Utilities](docs/utilities.md) has the details, how to check yours, and what isn't supported. Your utility not listed? [Ask for it](https://github.com/tech4life2015/homebridge-opower/issues/new?template=add-utility.yml).
 
 ## Install
 
@@ -64,6 +75,18 @@ npm install git+https://github.com/tech4life2015/homebridge-opower.git
 
 Install this plugin, choose **Evergy**, and enter the same login. Then remove homebridge-evergy and its meter from Apple Home, and add this plugin's meter as below. Apple Home treats it as a new meter, so its Energy view starts again from that day. Your history stays in this plugin's settings, which download it again from Opower.
 
+### Sign-in codes
+
+Some utilities send a code by email or text when a new device signs in. For those, the settings page shows **Send code** under your login:
+
+1. Enter your username and password, then select **Send code**.
+2. Choose where the code goes, and select **Send**.
+3. Enter the code and select **Confirm**, then save and restart Homebridge.
+
+The plugin then signs in without a code until the utility asks again. If it does, the log and the settings page say so, and you repeat these steps.
+
+Con Edison and Orange and Rockland accounts with two-step sign-in use an authenticator app. Enter the app's **secret key** (the key shown when you set it up, not a 6-digit code), and the plugin makes each code itself.
+
 ### Add the meter to Apple Home
 
 1. Open the plugin's settings and check that they say **Matter is on**. If not, select **Turn on Matter**, save, and restart Homebridge. Unless your main bridge already uses Matter, a new install gives the plugin its own bridge with only Matter on.
@@ -79,6 +102,7 @@ The Energy view shows the meter as **All Home**, in watts. That is your average 
 | Utility | `utility` | | Required. One of the ids in [Utilities](docs/utilities.md), such as `evergy` |
 | Username | `username` | | Required |
 | Password | `password` | | Required |
+| Authenticator secret key | `totpSecret` | | Con Edison and Orange and Rockland only, with two-step sign-in |
 | Check for new usage every (hours) | `refreshHours` | `6` | 1 to 24 |
 | Days of past usage to download | `historyDays` | `90` | 7 to 1095 |
 | Show average power on the meter | `matterEstimatedPower` | `true` | Average watts of the newest published hour, usually from yesterday |
@@ -99,7 +123,8 @@ The Energy view shows the meter as **All Home**, in watts. That is your average 
 
 ## Limits
 
-- Accounts that ask for a code at every sign-in are not supported, so utilities that require multifactor authentication, such as ComEd and PG&E, are not on the list yet. If Evergy offers to set it up during sign-in, the plugin answers "No".
+- Utilities that send sign-in codes need you to enter one now and then from the settings page. The plugin cannot read your email or texts.
+- City of Austin Utilities is not supported, because its Opower portal gives only bill totals, not usage.
 - Apple Home cannot load past usage from a plugin. Its Energy view starts from the day you add the meter; older usage is in the plugin's settings.
 - Usage reaches Apple Home when your utility publishes it, so Apple Home may place it on the day it arrived.
 - For homes with solar, the meter counts energy taken from the grid. Hours with net export count as zero there, and as negative numbers in the history and CSV.
@@ -107,7 +132,7 @@ The Energy view shows the meter as **All Home**, in watts. That is your average 
 
 ## Privacy
 
-Your username and password stay in your Homebridge `config.json` and go only to your utility's sign-in service. Usage goes from Opower to your Homebridge server. The plugin sends nothing anywhere else.
+Your username and password stay in your Homebridge `config.json` and go only to your utility's sign-in service. What a utility returns after a sign-in code, so the next sign-in can skip it, is kept in the plugin's folder, readable only by Homebridge. Usage goes from Opower to your Homebridge server. The plugin sends nothing anywhere else.
 
 ## Help
 

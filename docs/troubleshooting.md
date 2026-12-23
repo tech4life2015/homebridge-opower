@@ -26,9 +26,11 @@ The plugin cannot sign in to an account that has multifactor authentication turn
 
 Utilities usually publish about a day late. The plugin skips a day until all its hours are in, so compare with your utility's usage page before reporting a problem.
 
-## Other utilities and multifactor authentication
+## "wants a sign-in code"
 
-The plugin cannot enter codes, so it cannot sign in to an account that asks for one at every sign-in. See [Utilities](utilities.md) for which utilities need a code.
+Your utility asked for a code by email or text. Open the plugin settings, select **Send code**, enter the code, then save and restart Homebridge. Until then the plugin pauses, so that it doesn't keep asking for codes.
+
+For Con Edison and Orange and Rockland, add your authenticator app's secret key instead. If the key is refused, check that it is the key from setup and not a 6-digit code.
 
 ## Nothing in Apple Home's Energy view
 

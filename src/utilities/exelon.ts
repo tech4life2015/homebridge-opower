@@ -30,7 +30,8 @@ function asObject(value: unknown): Json {
 }
 
 function readVariable(html: string, name: string): Json | undefined {
-  const match = html.match(new RegExp(`var ${name} = ({.*});`));
+  // Each variable sits on its own line, closed by ; and the end of the line or script.
+  const match = html.match(new RegExp(`var ${name} = ({.*?});\\s*(?:<\\/script>|$)`, 'm'));
   if (!match) {
     return undefined;
   }
@@ -348,6 +349,12 @@ function exelon(details: ExelonDetails): Utility {
       const start = await b2c.get('Pages/Login.aspx?/login');
       if (!start.path.endsWith('/authorize') || !start.host) {
         throw new ServiceError(`${details.shortName}'s sign-in is down or has changed`);
+      }
+      // The password goes to this host next, so it has to be the utility's own or Microsoft's B2C service.
+      const site = details.loginDomain.replace(/^secure\./, '');
+      const host = start.host.toLowerCase();
+      if (!(host === site || host.endsWith(`.${site}`) || host.endsWith('.b2clogin.com'))) {
+        throw new ServiceError(`${details.shortName}'s sign-in moved to an unexpected site (${host})`);
       }
       const hosts = asObject(b2c.settings.hosts);
       b2c.base = `${start.host}${String(hosts.tenant ?? '')}`.replace(String(hosts.policy ?? ''), 'B2C_1A_SignIn_Mobile');

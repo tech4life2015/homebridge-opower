@@ -23,9 +23,12 @@ export interface RequestOptions {
   noRedirect?: boolean;
 }
 
-/** Paths carry account UUIDs, so keep them out of logs that people paste into bug reports. */
-function describePath(url: URL): string {
-  return url.pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '<id>');
+/** Headers that only the site they were meant for may see. */
+const SECRET_HEADERS = ['authorization', 'x-sk-api-key', 'x-csrf-token', '__requestverificationtoken'];
+
+/** Paths carry account UUIDs and numbers, so keep them out of logs that people paste into bug reports. */
+export function describePath(url: URL): string {
+  return url.pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '<id>').replace(/\d{5,}/g, '<number>');
 }
 
 /** A small cookie-keeping HTTP session: Node's fetch has no cookie jar of its own. */
@@ -64,9 +67,10 @@ export class HttpSession {
           throw new ServiceError(`${target.host} redirected to an insecure address`);
         }
         if (next.origin !== target.origin) {
-          // Never hand a bearer token or API key to a different site.
-          delete headers.authorization;
-          delete headers['x-sk-api-key'];
+          // Never hand a bearer token, API key or form token to a different site.
+          for (const name of SECRET_HEADERS) {
+            delete headers[name];
+          }
         }
         if (method === 'POST' && response.status !== 307 && response.status !== 308) {
           method = 'GET';
