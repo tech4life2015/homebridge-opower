@@ -32,9 +32,6 @@ export function parseConfig(raw: PlatformConfig): OpowerConfig {
     throw new Error(`Set your ${utility.website} username and password in the plugin settings.`);
   }
   const totpSecret = typeof raw.totpSecret === 'string' && raw.totpSecret.trim() ? raw.totpSecret.replace(/\s+/g, '') : undefined;
-  if (utility.codes === 'totp' && !totpSecret) {
-    throw new Error(`${utility.name} asks for a code at every sign-in. Add your authenticator app's secret key in the plugin settings.`);
-  }
   return {
     utility,
     username,

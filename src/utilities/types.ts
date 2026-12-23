@@ -51,7 +51,7 @@ export type CodePolicy =
   | 'none'
   /** Asks once, then remembers this server for a while. */
   | 'remembered'
-  /** Needs an authenticator app's secret key to sign in unattended. */
+  /** Needs an authenticator app's secret key to sign in unattended, when two-step sign-in is on. */
   | 'totp';
 
 /** One utility: how to sign in, and the facts Opower needs about it. */

@@ -45,6 +45,18 @@
             ]
           },
           {
+            "title": "Atlantic City Electric (untested)",
+            "enum": [
+              "ace"
+            ]
+          },
+          {
+            "title": "Baltimore Gas and Electric (untested)",
+            "enum": [
+              "bge"
+            ]
+          },
+          {
             "title": "Burbank Water and Power (untested)",
             "enum": [
               "bwp"
@@ -57,6 +69,24 @@
             ]
           },
           {
+            "title": "ComEd (untested)",
+            "enum": [
+              "comed"
+            ]
+          },
+          {
+            "title": "Con Edison (untested)",
+            "enum": [
+              "coned"
+            ]
+          },
+          {
+            "title": "Delmarva Power (untested)",
+            "enum": [
+              "delmarva"
+            ]
+          },
+          {
             "title": "Duquesne Light (untested)",
             "enum": [
               "duquesne"
@@ -66,6 +96,12 @@
             "title": "Evergy",
             "enum": [
               "evergy"
+            ]
+          },
+          {
+            "title": "Eversource (untested)",
+            "enum": [
+              "eversource"
             ]
           },
           {
@@ -96,6 +132,30 @@
             "title": "NIPSCO (untested)",
             "enum": [
               "nipsco"
+            ]
+          },
+          {
+            "title": "Orange and Rockland (untested)",
+            "enum": [
+              "oru"
+            ]
+          },
+          {
+            "title": "Pacific Gas and Electric (untested)",
+            "enum": [
+              "pge"
+            ]
+          },
+          {
+            "title": "PECO (untested)",
+            "enum": [
+              "peco"
+            ]
+          },
+          {
+            "title": "Pepco (untested)",
+            "enum": [
+              "pepco"
             ]
           },
           {

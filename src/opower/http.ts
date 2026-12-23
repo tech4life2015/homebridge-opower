@@ -107,9 +107,9 @@ export class HttpSession {
   }
 
   /** Cookies this session would send to a URL, for flows that read one back. */
-  async cookie(url: string, name: string): Promise<string | undefined> {
+  async cookie(url: string, name: string | RegExp): Promise<string | undefined> {
     const cookies = await this.jar.getCookies(url);
-    return cookies.find((cookie) => cookie.key === name)?.value;
+    return cookies.find((cookie) => (typeof name === 'string' ? cookie.key === name : name.test(cookie.key)))?.value;
   }
 
   async anyJson(url: string, options: RequestOptions = {}): Promise<unknown> {
