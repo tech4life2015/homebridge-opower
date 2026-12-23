@@ -34,6 +34,10 @@ export default tseslint.config(
     files: ['homebridge-ui/*.js'],
     languageOptions: { globals: { console: 'readonly' } },
   },
+  {
+    files: ['scripts/*.mjs'],
+    languageOptions: { globals: { console: 'readonly', URL: 'readonly' } },
+  },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
 );
