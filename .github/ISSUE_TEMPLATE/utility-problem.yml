@@ -1,0 +1,57 @@
+name: My utility doesn't work
+description: Sign-in fails, or the usage is missing or wrong
+title: "Not working: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: First check that the same login works on your utility's website, and read [Check a utility](../blob/main/docs/utilities.md#check-a-utility). **Never post your password, username or whole config.json.** Copy only the plugin's log lines.
+  - type: dropdown
+    id: utility
+    attributes:
+      label: Utility
+      options:
+        - Evergy
+        - Burbank Water and Power
+        - Clark Public Utilities
+        - Glendale Water and Power
+        - NIPSCO
+        - Rhode Island Energy
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: What goes wrong?
+      options:
+        - The sign-in is rejected
+        - The sign-in fails with another error
+        - It signs in but finds no electric account
+        - Usage is missing or doesn't match my utility's usage page
+        - The meter doesn't appear in Apple Home
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: mfa
+    attributes:
+      label: Does your utility ask you for a code when you sign in on its website?
+      options:
+        - "No"
+        - Yes, every time
+        - Sometimes
+        - I don't know
+  - type: textarea
+    id: log
+    attributes:
+      label: Log lines from the plugin, with Homebridge Debug Mode on
+      description: Or the output of opower-check. Remove anything personal.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Plugin, Homebridge and Node.js versions
+    validations:
+      required: true

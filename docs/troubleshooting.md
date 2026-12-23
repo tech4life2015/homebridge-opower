@@ -44,4 +44,4 @@ Stop Homebridge, delete the `homebridge-opower` folder in your Homebridge storag
 
 ## Report a problem
 
-Open an issue with the plugin's log lines and your Homebridge and Node.js versions. The log shows only the last four digits of your account number. Never post your password or the whole `config.json`.
+For a utility that does not sign in or shows wrong numbers, see [Check a utility](utilities.md#check-a-utility). For anything else, open an issue with the plugin's log lines and your Homebridge and Node.js versions. The log shows only the last four digits of your account number. Never post your password or the whole `config.json`.

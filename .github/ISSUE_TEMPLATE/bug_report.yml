@@ -1,5 +1,5 @@
-name: Bug report
-description: Something is not working
+name: Other problem
+description: Something else is not working
 labels: [bug]
 body:
   - type: markdown

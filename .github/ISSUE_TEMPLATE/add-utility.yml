@@ -1,0 +1,44 @@
+name: Add my utility
+description: Ask for a utility that isn't supported yet
+title: "Add utility: "
+labels: [new-utility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The plugin works only with utilities whose usage pages run on Opower. A good sign is a usage page whose address, or the address it loads data from, includes **opower.com**. [Utilities](../blob/main/docs/utilities.md) lists the ones already known to use Opower.
+
+        **Never post your password, username or whole config.json.** Copy only the plugin's log lines.
+  - type: input
+    id: utility
+    attributes:
+      label: Utility name and website
+    validations:
+      required: true
+  - type: dropdown
+    id: opower
+    attributes:
+      label: Does its usage page use Opower?
+      options:
+        - Yes, I saw opower.com
+        - It's on the list of possible next utilities
+        - I don't know
+    validations:
+      required: true
+  - type: dropdown
+    id: mfa
+    attributes:
+      label: Does it ask you for a code when you sign in on its website?
+      options:
+        - "No"
+        - Yes, every time
+        - Sometimes
+        - I don't know
+    validations:
+      required: true
+  - type: checkboxes
+    id: tester
+    attributes:
+      label: Testing
+      options:
+        - label: I have an account and can test a new version before it's released

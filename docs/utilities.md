@@ -4,22 +4,50 @@ The plugin works with utilities whose usage pages are run by Opower. The usage, 
 
 ## Supported now
 
-| Utility | Id | Sign-in | Tested with a real account |
-| --- | --- | --- | --- |
-| Evergy | `evergy` | PingOne widget on evergy.com | Yes |
-| Burbank Water and Power | `bwp` | Opower's own login page | Not yet |
-| Clark Public Utilities | `clark` | Opower's own login page | Not yet |
-| Glendale Water and Power | `gwp` | Opower's own login page | Not yet |
-| NIPSCO | `nipsco` | Opower's own login page | Not yet |
-| Rhode Island Energy | `rienergy` | Opower's own login page | Not yet |
+Each utility stays **untested** until someone reports that it works with a real account. If you use one, please [check it](#check-a-utility) and tell us how it went, even when everything works.
 
-If you have an account with an untested utility, you can check it without Homebridge:
+| Utility | Id | Sign-in | Status |
+| --- | --- | --- | --- |
+| Evergy | `evergy` | PingOne widget on evergy.com | Working |
+| Burbank Water and Power | `bwp` | Opower's own login page | Untested |
+| Clark Public Utilities | `clark` | Opower's own login page | Untested |
+| Glendale Water and Power | `gwp` | Opower's own login page | Untested |
+| NIPSCO | `nipsco` | Opower's own login page | Untested |
+| Rhode Island Energy | `rienergy` | Opower's own login page | Untested |
+
+## Check a utility
+
+You can check a login in two ways. Neither changes anything in your utility account.
+
+**From a terminal**, without touching Homebridge, on any computer with Node.js 22 or later:
 
 ```sh
 OPOWER_UTILITY=nipsco OPOWER_USERNAME='you@example.com' OPOWER_PASSWORD='your password' npx -p homebridge-opower opower-check
 ```
 
-Please report the result in an issue, without your password.
+Use your utility's id from the table. Your shell may keep this command, and so your password, in its history.
+
+**In Homebridge**, install the plugin, choose your utility, save, and restart. For more detail in the log, turn on **Homebridge Debug Mode** in the Homebridge UI's settings and restart again.
+
+A working sign-in looks like this in the log. The debug line appears only in debug mode:
+
+```text
+[Opower] Signed in; 1 electric account(s)
+[Opower] Account ending 6789: 24.3 kWh on 2026-12-21, the latest complete day
+[Opower] Added NIPSCO Meter (Matter)
+```
+
+`opower-check` prints the same lines, then the current bill. Compare the kWh with your utility's usage page for that day.
+
+A refused login says `rejected this username or password` and stops until Homebridge restarts, so that it cannot lock your account. Check that the same login works on your utility's website first.
+
+### Tell us how it went
+
+- **It works:** [report a working utility](https://github.com/tech4life2015/homebridge-opower/issues/new?template=utility-works.yml). After a report or two, the utility is marked working.
+- **It doesn't work:** [report a problem](https://github.com/tech4life2015/homebridge-opower/issues/new?template=utility-problem.yml).
+- **Your utility isn't listed:** [ask for a utility](https://github.com/tech4life2015/homebridge-opower/issues/new?template=add-utility.yml).
+
+Copy only the plugin's log lines. **Never post your password, username or whole `config.json`.** The log shows only the last four digits of your account number, and you can remove those too.
 
 ## Possible next utilities
 
@@ -43,4 +71,4 @@ Southwest Gas and Washington Gas are gas only, and Apple Home's Energy view show
 1. Add a module in `src/utilities/` that exports a `Utility` (see `types.ts`). Its `login` returns the Opower subdomain, the utility code used in API paths (usually the same), and a token, or `null` when Opower keeps the session in a cookie.
 2. Send the password only to the utility's own sign-in service, and check that service's address before you do.
 3. Add it to `UTILITIES` in `src/utilities/index.ts` and to the `utility` list in `config.schema.json`. A test checks that the two match.
-4. Leave `tested: false` until someone has signed in with a real account.
+4. Leave `tested: false`, which shows it as untested, until someone reports that it works with a real account.

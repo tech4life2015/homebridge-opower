@@ -115,3 +115,14 @@ describe('config schema', () => {
     expect(schema.pluginAlias).toBe('Opower');
   });
 });
+
+describe('issue forms', () => {
+  it.each(['utility-works.yml', 'utility-problem.yml'])('%s lists every utility', async (file) => {
+    const { readFile } = await import('node:fs/promises');
+    const form = await readFile(new URL(`../.github/ISSUE_TEMPLATE/${file}`, import.meta.url), 'utf8');
+    const options = [...form.matchAll(/^ {8}- (.+)$/gm)].map((match) => match[1]);
+    for (const utility of UTILITIES) {
+      expect(options).toContain(utility.name);
+    }
+  });
+});

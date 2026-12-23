@@ -324,10 +324,17 @@
     $('login-hint').textContent = `Use the same username and password as ${utility?.website ?? 'your utility\'s website'}.`;
     $('password-note').textContent = utility?.passwordNote ?? '';
     $('utility-note').hidden = !utility || utility.tested;
-    $('utility-note').textContent = 'This utility\'s sign-in has not been tested with a real account yet. If it does not work, please open an issue on GitHub.';
+    $('utility-note').replaceChildren(
+      'Untested: nobody has reported this utility working yet. Whether it works or not, please ',
+      Object.assign(document.createElement('a'), {
+        href: 'https://github.com/tech4life2015/homebridge-opower/blob/main/docs/utilities.md#check-a-utility',
+        target: '_blank', rel: 'noopener noreferrer', textContent: 'tell us how it went',
+      }),
+      '.',
+    );
   };
   for (const utility of utilities) {
-    $('utility').add(new Option(utility.tested ? utility.name : `${utility.name} (not yet tested)`, utility.id));
+    $('utility').add(new Option(utility.tested ? utility.name : `${utility.name} (untested)`, utility.id));
   }
   $('utility').value = config.utility ?? '';
   $('utility').addEventListener('change', () => {

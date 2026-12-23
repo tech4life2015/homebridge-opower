@@ -6,7 +6,7 @@ import { UTILITIES } from './utilities/index.js';
 const { OPOWER_UTILITY: utility, OPOWER_USERNAME: username, OPOWER_PASSWORD: password } = process.env;
 if (process.argv.includes('--list')) {
   for (const item of UTILITIES) {
-    console.log(`${item.id.padEnd(10)} ${item.name}${item.tested ? '' : ' (not yet tested)'}`);
+    console.log(`${item.id.padEnd(10)} ${item.name}${item.tested ? '' : ' (untested)'}`);
   }
 } else if (!utility || !username || !password) {
   console.error('Set OPOWER_UTILITY, OPOWER_USERNAME and OPOWER_PASSWORD first. Run with --list to see utility ids.');

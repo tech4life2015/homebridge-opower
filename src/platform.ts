@@ -6,7 +6,7 @@ import { collect } from './collector.js';
 import { parseConfig, type OpowerConfig } from './config.js';
 import { MatterMeters } from './meter.js';
 import { AuthError } from './opower/errors.js';
-import { DATA_DIRECTORY, PLATFORM_NAME, PLUGIN_NAME } from './settings.js';
+import { DATA_DIRECTORY, PLATFORM_NAME, PLUGIN_NAME, UNTESTED_REPORTS } from './settings.js';
 import { AccountStore, loadSignIn, saveSignIn } from './store.js';
 
 const MINUTE = 60_000;
@@ -34,6 +34,13 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
       return;
     }
     this.matter = new MatterMeters(api, log, this.config);
+    const { utility } = this.config;
+    if (utility.tested) {
+      log.info(`Using ${utility.name}`);
+    } else {
+      log.warn(`Using ${utility.name}, which nobody has reported working yet. ` +
+        `Please tell us whether it works: ${UNTESTED_REPORTS}`);
+    }
     api.on('didFinishLaunching', () => {
       this.start().catch((error) => log.error('Could not start:', (error as Error).message));
     });

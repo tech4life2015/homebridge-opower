@@ -16,7 +16,12 @@ Your utility's electric usage in Apple Home.
 
 Many utilities use Opower to run their usage pages. Homebridge Opower signs in to your utility account, downloads your usage from Opower, and publishes it to Apple Home.
 
-**Supported:** Evergy. Burbank Water and Power, Clark Public Utilities, Glendale Water and Power, NIPSCO and Rhode Island Energy are included but not yet tested with real accounts. See [Utilities](docs/utilities.md) for the full list and what's next.
+**Supported:** Evergy.
+
+**Untested:** Burbank Water and Power, Clark Public Utilities, Glendale Water and Power, NIPSCO and Rhode Island Energy. Each stays untested until someone reports that it works.
+
+> [!TIP]
+> **Use one of these, or a utility that isn't listed?** Please [check your utility](docs/utilities.md#check-a-utility) and tell us whether it works. Reports that it works are as useful as problem reports. You can also [ask for a new utility](https://github.com/tech4life2015/homebridge-opower/issues/new?template=add-utility.yml).
 
 > [!NOTE]
 > **Built with AI.** The code is developed by [Claude Code](https://claude.com/claude-code), and tested and used by humans.
@@ -109,7 +114,8 @@ Your username and password stay in your Homebridge `config.json` and go only to 
 - [Troubleshooting](docs/troubleshooting.md)
 - [Utilities](docs/utilities.md)
 - [How it works](docs/how-it-works.md)
-- [Report a problem](https://github.com/tech4life2015/homebridge-opower/issues)
+- [Check a utility and report how it went](docs/utilities.md#check-a-utility)
+- [Report a problem](https://github.com/tech4life2015/homebridge-opower/issues/new/choose)
 
 ## Support this plugin
 

@@ -27,31 +27,31 @@
             ]
           },
           {
-            "title": "Burbank Water and Power (not yet tested)",
+            "title": "Burbank Water and Power (untested)",
             "enum": [
               "bwp"
             ]
           },
           {
-            "title": "Clark Public Utilities (not yet tested)",
+            "title": "Clark Public Utilities (untested)",
             "enum": [
               "clark"
             ]
           },
           {
-            "title": "Glendale Water and Power (not yet tested)",
+            "title": "Glendale Water and Power (untested)",
             "enum": [
               "gwp"
             ]
           },
           {
-            "title": "NIPSCO (not yet tested)",
+            "title": "NIPSCO (untested)",
             "enum": [
               "nipsco"
             ]
           },
           {
-            "title": "Rhode Island Energy (not yet tested)",
+            "title": "Rhode Island Energy (untested)",
             "enum": [
               "rienergy"
             ]

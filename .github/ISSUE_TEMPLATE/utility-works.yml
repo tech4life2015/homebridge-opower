@@ -1,0 +1,50 @@
+name: My utility works
+description: Tell us an untested utility signs in and shows the right usage
+title: "Works: "
+labels: [utility-works]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for checking. Reports that a utility works are how it stops being marked untested. **Never post your password, username or whole config.json.** Copy only the plugin's log lines.
+  - type: dropdown
+    id: utility
+    attributes:
+      label: Utility
+      options:
+        - Evergy
+        - Burbank Water and Power
+        - Clark Public Utilities
+        - Glendale Water and Power
+        - NIPSCO
+        - Rhode Island Energy
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How did you check?
+      options:
+        - In Homebridge
+        - With opower-check in a terminal
+        - Both
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: What worked
+      options:
+        - label: The sign-in worked
+          required: true
+        - label: The latest day's kWh matches my utility's usage page
+        - label: The meter appears in Apple Home's Energy view
+  - type: textarea
+    id: log
+    attributes:
+      label: Log lines from the plugin (optional)
+      description: The "Account ending ..." line is enough. You can remove the four digits.
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Plugin, Homebridge and Node.js versions

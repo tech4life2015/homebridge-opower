@@ -22,7 +22,7 @@ export interface Utility {
   website: string;
   /** Opower reports days in this IANA time zone. */
   timeZone: string;
-  /** True once the sign-in has been checked against a real account. */
+  /** True once someone reports that it works with a real account. Until then the plugin calls it untested. */
   tested: boolean;
   /** One sentence about where the password goes, for the settings page. */
   passwordNote: string;
