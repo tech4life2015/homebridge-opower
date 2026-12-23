@@ -190,5 +190,5 @@ export const evergy: Utility = {
   timeZone: 'America/Chicago',
   tested: true,
   passwordNote: 'Sent only to PingOne, the sign-in service Evergy uses.',
-  login,
+  login: ({ http, username, password }) => login(http, username, password),
 };

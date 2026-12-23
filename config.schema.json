@@ -21,9 +21,21 @@
         "required": true,
         "oneOf": [
           {
-            "title": "Evergy",
+            "title": "AEP Ohio (untested)",
             "enum": [
-              "evergy"
+              "aepohio"
+            ]
+          },
+          {
+            "title": "AEP Texas (untested)",
+            "enum": [
+              "aeptexas"
+            ]
+          },
+          {
+            "title": "Appalachian Power (untested)",
+            "enum": [
+              "appalachianpower"
             ]
           },
           {
@@ -39,9 +51,39 @@
             ]
           },
           {
+            "title": "Duquesne Light (untested)",
+            "enum": [
+              "duquesne"
+            ]
+          },
+          {
+            "title": "Evergy",
+            "enum": [
+              "evergy"
+            ]
+          },
+          {
             "title": "Glendale Water and Power (untested)",
             "enum": [
               "gwp"
+            ]
+          },
+          {
+            "title": "Indiana Michigan Power (untested)",
+            "enum": [
+              "imp"
+            ]
+          },
+          {
+            "title": "Kentucky Power (untested)",
+            "enum": [
+              "kentuckypower"
+            ]
+          },
+          {
+            "title": "Lafayette Utilities System (untested)",
+            "enum": [
+              "lus"
             ]
           },
           {
@@ -51,9 +93,33 @@
             ]
           },
           {
+            "title": "Public Service Company of Oklahoma (untested)",
+            "enum": [
+              "pso"
+            ]
+          },
+          {
+            "title": "Puget Sound Energy (untested)",
+            "enum": [
+              "pse"
+            ]
+          },
+          {
             "title": "Rhode Island Energy (untested)",
             "enum": [
               "rienergy"
+            ]
+          },
+          {
+            "title": "Southern Maryland Electric Cooperative (untested)",
+            "enum": [
+              "smeco"
+            ]
+          },
+          {
+            "title": "Southwestern Electric Power Company (untested)",
+            "enum": [
+              "swepco"
             ]
           }
         ]

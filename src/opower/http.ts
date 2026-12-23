@@ -13,8 +13,14 @@ export interface RequestOptions {
   headers?: Record<string, string>;
   /** Sent as JSON; its presence makes the request a POST. */
   json?: unknown;
+  /** Sent as an HTML form; its presence makes the request a POST. */
+  form?: Record<string, string>;
+  /** Overrides the method a body implies, e.g. PUT. */
+  method?: string;
   /** Return error responses instead of throwing. */
   allowErrors?: boolean;
+  /** Return a redirect instead of following it, e.g. to read a code from its address. */
+  noRedirect?: boolean;
 }
 
 /** Paths carry account UUIDs, so keep them out of logs that people paste into bug reports. */
@@ -30,20 +36,22 @@ export class HttpSession {
 
   async request(url: string, options: RequestOptions = {}): Promise<Response> {
     let target = new URL(url);
-    let method = options.json === undefined ? 'GET' : 'POST';
-    let body = options.json === undefined ? undefined : JSON.stringify(options.json);
+    let body = options.json !== undefined
+      ? JSON.stringify(options.json)
+      : options.form !== undefined ? new URLSearchParams(options.form).toString() : undefined;
+    let method = options.method ?? (body === undefined ? 'GET' : 'POST');
     const headers: Record<string, string> = { 'user-agent': USER_AGENT };
     for (const [name, value] of Object.entries(options.headers ?? {})) {
       headers[name.toLowerCase()] = value;
     }
-    if (body !== undefined) {
-      headers['content-type'] = 'application/json';
+    if (body !== undefined && !headers['content-type']) {
+      headers['content-type'] = options.json !== undefined ? 'application/json' : 'application/x-www-form-urlencoded';
     }
 
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
       const response = await this.send(target, method, headers, body);
       const location = response.headers.get('location');
-      if (response.status >= 300 && response.status < 400 && location) {
+      if (response.status >= 300 && response.status < 400 && location && !options.noRedirect) {
         await response.body?.cancel();
         const next = new URL(location, target);
         if (next.protocol !== 'https:') {
@@ -64,7 +72,8 @@ export class HttpSession {
         target = next;
         continue;
       }
-      if (!response.ok && !options.allowErrors) {
+      const redirect = options.noRedirect && response.status >= 300 && response.status < 400;
+      if (!response.ok && !redirect && !options.allowErrors) {
         await response.body?.cancel();
         throw new ServiceError(`${target.host}${describePath(target)} answered HTTP ${response.status}`, response.status);
       }
@@ -79,6 +88,21 @@ export class HttpSession {
       throw new ServiceError(`${new URL(url).host} returned an unexpected reply`);
     }
     return data as Record<string, unknown>;
+  }
+
+  async text(url: string, options: RequestOptions = {}): Promise<string> {
+    return (await this.request(url, options)).text();
+  }
+
+  /** Set a cookie as a page's script would. */
+  async setCookie(url: string, cookie: string): Promise<void> {
+    await this.jar.setCookie(cookie, url, { ignoreError: true });
+  }
+
+  /** Cookies this session would send to a URL, for flows that read one back. */
+  async cookie(url: string, name: string): Promise<string | undefined> {
+    const cookies = await this.jar.getCookies(url);
+    return cookies.find((cookie) => cookie.key === name)?.value;
   }
 
   async anyJson(url: string, options: RequestOptions = {}): Promise<unknown> {

@@ -6,6 +6,8 @@ export interface OpowerConfig {
   utility: Utility;
   username: string;
   password: string;
+  /** An authenticator app's secret key, for utilities that sign in with one. */
+  totpSecret?: string;
   refreshHours: number;
   historyDays: number;
   matterEstimatedPower: boolean;
@@ -29,10 +31,15 @@ export function parseConfig(raw: PlatformConfig): OpowerConfig {
   if (!username || !password) {
     throw new Error(`Set your ${utility.website} username and password in the plugin settings.`);
   }
+  const totpSecret = typeof raw.totpSecret === 'string' && raw.totpSecret.trim() ? raw.totpSecret.replace(/\s+/g, '') : undefined;
+  if (utility.codes === 'totp' && !totpSecret) {
+    throw new Error(`${utility.name} asks for a code at every sign-in. Add your authenticator app's secret key in the plugin settings.`);
+  }
   return {
     utility,
     username,
     password,
+    totpSecret,
     refreshHours: clampNumber(raw.refreshHours, 6, 1, 24),
     historyDays: Math.round(clampNumber(raw.historyDays, 90, 7, 1095)),
     matterEstimatedPower: raw.matterEstimatedPower !== false,

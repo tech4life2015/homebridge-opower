@@ -88,31 +88,57 @@ export function trimUnpublished(reads: UsageRead[]): UsageRead[] {
   return reads.slice(0, length);
 }
 
+const NET_USAGE_QUERY = `query OpowerNetUsageReads($customerUrn: ID, $timeInterval: TimeInterval, $resolution: ReadResolution) {
+  billingAccountByAuthContext(singlePremise: $customerUrn) {
+    serviceAgreementsConnection(first: 25, onlyActive: true) {
+      edges { node { utilityId mappedUtilityAccounts { uuid }
+        servicePointsConnection(first: 25) { edges { node {
+          readStreams(timeInterval: $timeInterval, readResolution: $resolution) {
+            netUsage { reads { timeInterval measuredAmount { value } monetaryAmount { value } } }
+          }
+        } } }
+      } }
+    }
+  }
+}`;
+
+/** The GraphQL API refuses sub-day ranges over 720 hours and stops pricing day ranges from 364 days. */
+const GRAPHQL_HOUR_WINDOW_DAYS = 30;
+const GRAPHQL_DAY_WINDOW_DAYS = 363;
+
+/** DSS portals list services, not accounts. */
+const DSS_ELECTRIC = new Set(['ELECTRIC', 'ELEC', 'ELECTRICITY']);
+
 export class OpowerClient {
   private readonly root: string;
+  /** For utilities with a token per account, keyed by customer UUID. */
+  private readonly customerTokens = new Map<string, string>();
+  /** The full account number, only for matching GraphQL service agreements. Never saved. */
+  private readonly accountNumbers = new Map<string, string>();
+  private dssAccountId?: string;
 
   constructor(
     private readonly http: HttpSession,
     private readonly session: OpowerSession,
     private readonly time: LocalTime,
   ) {
-    this.root = `https://${session.subdomain}.opower.com/ei/edge/apis`;
+    this.root = session.dss
+      ? `https://dss-${session.subdomain}.opower.com/webcenter/edge/apis`
+      : `https://${session.subdomain}.opower.com/ei/edge/apis`;
   }
 
   /** Electric accounts only. */
   async getAccounts(): Promise<Account[]> {
-    const data = await this.http.json(
-      `${this.root}/multi-account-v1/cws/${this.session.utilityCode}/customers?offset=0&batchSize=100&addressFilter=`,
-      { headers: this.headers() },
-    );
     const accounts: Account[] = [];
-    for (const customer of asList(data.customers)) {
+    for (const customer of await this.getCustomers()) {
       for (const account of asList(customer.utilityAccounts)) {
         if (account.meterType === 'ELEC') {
+          const number = String(account.preferredUtilityAccountId ?? '');
+          this.accountNumbers.set(String(account.uuid), number);
           accounts.push({
             uuid: String(account.uuid),
             customerUuid: String(customer.uuid),
-            label: String(account.preferredUtilityAccountId ?? '').slice(-4),
+            label: number.slice(-4),
             hourly: !['BILLING', 'DAY'].includes(String(account.readResolution ?? 'HOUR')),
           });
         }
@@ -121,11 +147,91 @@ export class OpowerClient {
     return accounts;
   }
 
+  private customersUrl(): string {
+    return `${this.root}/multi-account-v1/cws/${this.session.utilityCode}/customers?offset=0&batchSize=100&addressFilter=`;
+  }
+
+  private async getCustomers(): Promise<Json[]> {
+    if (this.session.accountTokens) {
+      const customers: Json[] = [];
+      let failed = 0;
+      for await (const token of this.session.accountTokens()) {
+        if (!token) {
+          failed++;
+          continue;
+        }
+        try {
+          // Opower ties a token to an account on first use, before the next token is issued.
+          const data = await this.http.json(this.customersUrl(), { headers: { authorization: `Bearer ${token}` } });
+          for (const customer of asList(data.customers)) {
+            const uuid = String(customer.uuid);
+            if (!this.customerTokens.has(uuid)) {
+              this.customerTokens.set(uuid, token);
+              customers.push(customer);
+            }
+          }
+        } catch (error) {
+          if (!(error instanceof ServiceError)) {
+            throw error;
+          }
+          failed++;
+        }
+      }
+      if (customers.length === 0 && failed > 0) {
+        throw new ServiceError('Could not open any of this login\'s accounts at Opower');
+      }
+      if (this.customerTokens.size > 0) {
+        return customers;
+      }
+    }
+    if (this.session.dss) {
+      const connected = await this.http.json(
+        `${this.root}/dss-invite-v1/cws/v1/utilities/connectedaccounts?pageOffset=0&pageLimit=100`,
+        { headers: this.headers() },
+      );
+      const list = asList(connected.accounts);
+      const chosen = list.find((item) => Array.isArray(item.premises) && item.premises.length > 0) ?? list[0];
+      if (!chosen?.accountId) {
+        throw new ServiceError('Opower lists no account for this login');
+      }
+      this.dssAccountId = String(chosen.accountId);
+      try {
+        const data = await this.http.json(this.customersUrl(), { headers: this.headers() });
+        if (Array.isArray(data.customers)) {
+          return asList(data.customers);
+        }
+      } catch (error) {
+        if (!(error instanceof ServiceError) || error.status === 401) {
+          throw error;
+        }
+      }
+      return this.getDssServices();
+    }
+    const data = await this.http.json(this.customersUrl(), { headers: this.headers() });
+    return asList(data.customers);
+  }
+
+  /** Older portals: one customer whose accounts are the account's services. */
+  private async getDssServices(): Promise<Json[]> {
+    const data = await this.http.json(`${this.root}/bill-trends-v1/cws/serviceAgreements`, { headers: this.headers() });
+    const accounts = asList(data.serviceAgreements)
+      .filter((agreement) => DSS_ELECTRIC.has(String(agreement.serviceType ?? '').toUpperCase()))
+      .map((agreement) => ({
+        uuid: agreement.saId, preferredUtilityAccountId: this.dssAccountId, meterType: 'ELEC', readResolution: 'DAY',
+      }));
+    return [{ uuid: this.session.dss?.customerUuid ?? this.dssAccountId, utilityAccounts: accounts }];
+  }
+
   /**
    * Reads between two local calendar days, both inclusive. `complete` is false when an older
    * window failed after newer ones succeeded: the newer reads are still returned.
    */
   async getReads(account: Account, from: string, to: string): Promise<{ reads: UsageRead[]; complete: boolean }> {
+    if (this.session.reads === 'graphql') {
+      // The read streams carry each read's cost, so there is no separate usage endpoint to fill in from.
+      const result = await this.walkWindows(account, from, to, true, (start, end) => this.fetchGraphqlWindow(account, start, end));
+      return { reads: trimUnpublished(result.reads), complete: result.complete };
+    }
     let priced: { reads: UsageRead[]; complete: boolean } = { reads: [], complete: true };
     try {
       priced = await this.getWindowedReads(account, from, to, true);
@@ -185,9 +291,18 @@ export class OpowerClient {
     return undefined;
   }
 
+  private getWindowedReads(account: Account, from: string, to: string, withCost: boolean) {
+    return this.walkWindows(account, from, to, false, (start, end) => this.fetchWindow(account, start, end, withCost));
+  }
+
   /** Opower caps the range of one request, so walk backwards from the newest day. */
-  private async getWindowedReads(account: Account, from: string, to: string, withCost: boolean) {
-    const span = account.hourly ? HOUR_WINDOW_DAYS : DAY_WINDOW_DAYS;
+  private async walkWindows(
+    account: Account, from: string, to: string, graphql: boolean,
+    fetchWindow: (start: string, end: string) => Promise<UsageRead[]>,
+  ) {
+    const span = graphql
+      ? (account.hourly ? GRAPHQL_HOUR_WINDOW_DAYS : GRAPHQL_DAY_WINDOW_DAYS)
+      : (account.hourly ? HOUR_WINDOW_DAYS : DAY_WINDOW_DAYS);
     const byStart = new Map<number, UsageRead>();
     let end = addDays(to, 1);
     let complete = true;
@@ -196,7 +311,7 @@ export class OpowerClient {
       const start = windowStart > from ? windowStart : from;
       let batch: UsageRead[];
       try {
-        batch = await this.fetchWindow(account, start, end, withCost);
+        batch = await fetchWindow(start, end);
       } catch (error) {
         if (byStart.size > 0 && error instanceof ServiceError && error.status !== 401) {
           complete = false;
@@ -233,14 +348,78 @@ export class OpowerClient {
     return parseReads(data.reads, this.time);
   }
 
+  /** One window of reads from Opower's GraphQL API, from local midnight on start to local midnight on end. */
+  private async fetchGraphqlWindow(account: Account, start: string, end: string): Promise<UsageRead[]> {
+    const result = await this.http.json(`${this.root}/dsm-graphql-v1/cws/graphql`, {
+      headers: this.headers(account.customerUuid),
+      json: {
+        query: NET_USAGE_QUERY,
+        variables: {
+          customerUrn: `urn:opower:customer:uuid:${account.customerUuid}`,
+          timeInterval: `${this.time.midnight(start)}/${this.time.midnight(end)}`,
+          resolution: account.hourly ? 'HOUR' : 'DAY',
+        },
+      },
+    });
+    if (result.errors) {
+      throw new ServiceError('Opower rejected the usage request');
+    }
+    const byInterval = new Map<string, UsageRead>();
+    const billing = asObject(asObject(result.data).billingAccountByAuthContext);
+    for (const edge of asList(asObject(billing.serviceAgreementsConnection).edges)) {
+      const agreement = asObject(edge.node);
+      const mapped = asList(agreement.mappedUtilityAccounts).map((item) => String(item.uuid));
+      const matches = mapped.length > 0
+        ? mapped.includes(account.uuid)
+        : String(agreement.utilityId ?? '') === this.accountNumbers.get(account.uuid);
+      if (!matches) {
+        continue;
+      }
+      for (const point of asList(asObject(agreement.servicePointsConnection).edges)) {
+        const streams = asObject(asObject(asObject(point.node).readStreams));
+        const entries = Array.isArray(streams.netUsage) ? streams.netUsage : [streams.netUsage];
+        for (const entry of entries.map(asObject)) {
+          for (const read of asList(entry.reads)) {
+            const [startTime, endTime] = String(read.timeInterval ?? '').split('/');
+            const kwh = asNumber(asObject(read.measuredAmount).value);
+            if (!startTime || !endTime || kwh === null) {
+              continue;
+            }
+            const interval = { start: this.time.parse(startTime), end: this.time.parse(endTime) };
+            const cost = asNumber(asObject(read.monetaryAmount).value);
+            const key = `${interval.start}/${interval.end}`;
+            const known = byInterval.get(key);
+            // Several meters behind one account add up. One unpriced part leaves the total unpriced.
+            byInterval.set(key, known
+              ? { ...interval, kwh: known.kwh + kwh, cost: known.cost === null || cost === null ? null : known.cost + cost }
+              : { ...interval, kwh, cost });
+          }
+        }
+      }
+    }
+    return [...byInterval.values()].filter((read) => read.end > read.start).sort((a, b) => a.start - b.start);
+  }
+
   private headers(customerUuid?: string): Record<string, string> {
     const headers: Record<string, string> = {};
     // Utilities that sign in on Opower itself have a session cookie and no token.
-    if (this.session.token) {
-      headers.authorization = `Bearer ${this.session.token}`;
+    const token = (customerUuid && this.customerTokens.get(customerUuid)) || this.session.token;
+    if (token) {
+      headers.authorization = `Bearer ${token}`;
     }
-    if (customerUuid) {
-      headers['Opower-Selected-Entities'] = JSON.stringify([`urn:opower:customer:uuid:${customerUuid}`]);
+    const entities: string[] = [];
+    if (this.session.dss) {
+      if (this.dssAccountId) {
+        entities.push(`urn:session:account:${this.dssAccountId}`);
+      }
+      entities.push('urn:session:account:provider:dsst');
+    }
+    // A DSS portal takes only a real UUID here, not a numeric account id.
+    if (customerUuid && (!this.session.dss || customerUuid.includes('-'))) {
+      entities.push(`urn:opower:customer:uuid:${customerUuid}`);
+    }
+    if (entities.length > 0) {
+      headers['Opower-Selected-Entities'] = JSON.stringify(entities);
     }
     return headers;
   }

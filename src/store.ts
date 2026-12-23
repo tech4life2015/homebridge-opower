@@ -65,6 +65,30 @@ export async function loadSignIn(directory: string): Promise<SignInResult | unde
   }
 }
 
+const LOGIN_DATA_FILE = 'login-data.json';
+
+interface SavedLoginData {
+  utility: string;
+  username: string;
+  data: Record<string, unknown>;
+}
+
+/** What a code entry saved for this utility and username, so later sign-ins skip the code. */
+export async function loadLoginData(directory: string, utility: string, username: string): Promise<Record<string, unknown>> {
+  try {
+    const saved = JSON.parse(await readFile(join(directory, LOGIN_DATA_FILE), 'utf8')) as SavedLoginData;
+    return saved.utility === utility && saved.username === username && typeof saved.data === 'object' && saved.data ? saved.data : {};
+  } catch {
+    return {};
+  }
+}
+
+export async function saveLoginData(directory: string, utility: string, username: string, data: Record<string, unknown>): Promise<void> {
+  await mkdir(directory, { recursive: true, mode: 0o700 });
+  const saved: SavedLoginData = { utility, username, data };
+  await writeAtomically(join(directory, LOGIN_DATA_FILE), JSON.stringify(saved));
+}
+
 /** Everything known about one electric account, kept on disk between restarts. */
 export class AccountStore {
   private readonly byStart = new Map<number, UsageRead>();

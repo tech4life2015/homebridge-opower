@@ -3,7 +3,6 @@
  * The request follows those utilities' modules in https://github.com/tronikos/opower (Apache-2.0).
  */
 import { AuthError, ServiceError } from '../opower/errors.js';
-import type { HttpSession } from '../opower/http.js';
 import type { Utility } from './types.js';
 
 interface DirectUtility {
@@ -29,7 +28,7 @@ export function opowerDirect(details: DirectUtility): Utility {
     timeZone: details.timeZone,
     tested: false,
     passwordNote: `Sent only to ${subdomain}.opower.com, the usage service ${details.shortName} uses.`,
-    async login(http: HttpSession, username: string, password: string) {
+    async login({ http, username, password }) {
       const response = await http.request(
         `https://${subdomain}.opower.com/ei/edge/apis/user-account-control-v1/cws/v1/${utilityCode}/account/signin`,
         { json: { username, password }, headers: { 'x-requested-with': 'XMLHttpRequest' }, allowErrors: true },

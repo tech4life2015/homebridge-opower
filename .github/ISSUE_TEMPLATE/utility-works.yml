@@ -11,12 +11,23 @@ body:
     attributes:
       label: Utility
       options:
-        - Evergy
+        - AEP Ohio
+        - AEP Texas
+        - Appalachian Power
         - Burbank Water and Power
         - Clark Public Utilities
+        - Duquesne Light
+        - Evergy
         - Glendale Water and Power
+        - Indiana Michigan Power
+        - Kentucky Power
+        - Lafayette Utilities System
         - NIPSCO
+        - Public Service Company of Oklahoma
+        - Puget Sound Energy
         - Rhode Island Energy
+        - Southern Maryland Electric Cooperative
+        - Southwestern Electric Power Company
     validations:
       required: true
   - type: dropdown

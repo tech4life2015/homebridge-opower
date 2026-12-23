@@ -1,7 +1,8 @@
 import type { OpowerConfig } from './config.js';
 import { OpowerClient } from './opower/client.js';
+import { AuthError, MfaRequired } from './opower/errors.js';
 import { HttpSession, type FetchLike } from './opower/http.js';
-import { AccountStore } from './store.js';
+import { AccountStore, loadLoginData, saveLoginData } from './store.js';
 import { LocalTime } from './time.js';
 
 export interface CollectorLog {
@@ -21,7 +22,23 @@ export async function collect(
   const { utility } = config;
   const time = new LocalTime(utility.timeZone);
   const http = new HttpSession(fetchImpl);
-  const client = new OpowerClient(http, await utility.login(http, config.username, config.password), time);
+  const loginData = await loadLoginData(directory, utility.id, config.username);
+  const before = JSON.stringify(loginData);
+  let session;
+  try {
+    session = await utility.login({ http, username: config.username, password: config.password, loginData, totpSecret: config.totpSecret });
+  } catch (error) {
+    if (error instanceof MfaRequired) {
+      throw new AuthError(`${utility.shortName} wants a sign-in code. Open the plugin settings and select Send code`);
+    }
+    throw error;
+  }
+  // A utility can refresh what it saved, such as a trusted-device cookie.
+  if (JSON.stringify(loginData) !== before) {
+    await saveLoginData(directory, utility.id, config.username, loginData)
+      .catch((error) => log.debug(`Could not save sign-in data: ${(error as Error).message}`));
+  }
+  const client = new OpowerClient(http, session, time);
   const accounts = await client.getAccounts();
   log.debug(`Signed in; ${accounts.length} electric account(s)`);
 

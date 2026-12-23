@@ -1,5 +1,7 @@
+import { aepUtilities } from './aep.js';
 import { evergy } from './evergy.js';
 import { opowerDirect } from './opowerDirect.js';
+import { duquesneLight, lafayetteUtilities, pugetSoundEnergy, smeco } from './simple.js';
 import type { Utility } from './types.js';
 
 export type { OpowerSession, Utility } from './types.js';
@@ -8,8 +10,13 @@ export type { OpowerSession, Utility } from './types.js';
  * Every supported utility, in the order the settings page lists them. Gas-only utilities are left
  * out because Apple Home's Energy view shows electricity only.
  */
-export const UTILITIES: readonly Utility[] = [
+const ALL: Utility[] = [
   evergy,
+  duquesneLight,
+  pugetSoundEnergy,
+  lafayetteUtilities,
+  smeco,
+  ...aepUtilities,
   opowerDirect({
     id: 'bwp', name: 'Burbank Water and Power', shortName: 'BWP', website: 'burbankwaterandpower.com',
     timeZone: 'America/Los_Angeles', subdomain: 'bwp',
@@ -31,6 +38,9 @@ export const UTILITIES: readonly Utility[] = [
     timeZone: 'America/New_York', subdomain: 'rienergy', utilityCode: 'ngri',
   }),
 ];
+
+/** Sorted by name for the settings page. */
+export const UTILITIES: readonly Utility[] = [...ALL].sort((a, b) => a.name.localeCompare(b.name));
 
 export function findUtility(id: unknown): Utility | undefined {
   return UTILITIES.find((utility) => utility.id === id);
