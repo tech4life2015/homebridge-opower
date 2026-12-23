@@ -1,0 +1,9 @@
+The utility sign-in sequences in src/utilities/ and the Opower request formats in
+src/opower/ are a TypeScript adaptation of the Python library "opower" by tronikos
+and contributors: https://github.com/tronikos/opower, licensed under the Apache
+License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+
+This project started as homebridge-evergy by the same author.
+
+"Opower" is a trademark of Oracle, and each utility's name is its owner's
+trademark. This project is not affiliated with or endorsed by Oracle or any utility.

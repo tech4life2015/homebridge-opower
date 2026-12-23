@@ -1,0 +1,40 @@
+import type { PlatformConfig } from 'homebridge';
+
+import { findUtility, type Utility } from './utilities/index.js';
+
+export interface OpowerConfig {
+  utility: Utility;
+  username: string;
+  password: string;
+  refreshHours: number;
+  historyDays: number;
+  matterEstimatedPower: boolean;
+}
+
+function clampNumber(value: unknown, fallback: number, min: number, max: number): number {
+  const number = typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+  return Math.min(max, Math.max(min, number));
+}
+
+/** Validate the raw Homebridge config. Throws with a user-readable message. */
+export function parseConfig(raw: PlatformConfig): OpowerConfig {
+  const utility = findUtility(raw.utility);
+  if (!utility) {
+    throw new Error(raw.utility
+      ? `"${String(raw.utility)}" is not a utility this plugin supports. Choose your utility in the plugin settings.`
+      : 'Choose your utility in the plugin settings.');
+  }
+  const username = typeof raw.username === 'string' ? raw.username.trim() : '';
+  const password = typeof raw.password === 'string' ? raw.password : '';
+  if (!username || !password) {
+    throw new Error(`Set your ${utility.website} username and password in the plugin settings.`);
+  }
+  return {
+    utility,
+    username,
+    password,
+    refreshHours: clampNumber(raw.refreshHours, 6, 1, 24),
+    historyDays: Math.round(clampNumber(raw.historyDays, 90, 7, 1095)),
+    matterEstimatedPower: raw.matterEstimatedPower !== false,
+  };
+}

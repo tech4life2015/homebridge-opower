@@ -1,0 +1,47 @@
+# Troubleshooting
+
+## Check your login
+
+After you save your username and password and restart Homebridge, the settings page says **Connected** and when it last checked. If the sign-in did not work, the page and the Homebridge log say what your utility answered. To change your login, select **Update sign-in**.
+
+To check a login without saving it, run this on the Homebridge server with your own details:
+
+```sh
+OPOWER_UTILITY=evergy OPOWER_USERNAME='you@example.com' OPOWER_PASSWORD='your password' npx -p homebridge-opower opower-check
+```
+
+Run `npx -p homebridge-opower opower-check --list` for the other utility ids. Your shell may keep the command, and so the password, in its history.
+
+## The sign-in was rejected
+
+Sign in on your utility's website with the same details. After a failed sign-in the plugin stops trying, so that it cannot lock your account. Correct the settings and restart Homebridge.
+
+## Evergy asks about multifactor authentication
+
+Evergy sometimes offers to set up multifactor authentication after the password. The plugin always answers "No", because it cannot enter the codes that Evergy would then ask for. This changes nothing on an account that already has it turned on, and you can still turn it on yourself at evergy.com.
+
+The plugin cannot sign in to an account that has multifactor authentication turned on.
+
+## The newest day is missing
+
+Utilities usually publish about a day late. The plugin skips a day until all its hours are in, so compare with your utility's usage page before reporting a problem.
+
+## Other utilities and multifactor authentication
+
+The plugin cannot enter codes, so it cannot sign in to an account that asks for one at every sign-in. See [Utilities](utilities.md) for which utilities need a code.
+
+## Nothing in Apple Home's Energy view
+
+- Check that your iPhone and home hub run iOS 27 or later.
+- Check that the plugin's settings page says **Matter is on**. If not, select **Turn on Matter**, save, and restart Homebridge.
+- Check that you added the bridge's **Matter** code. The HomeKit code cannot carry energy readings.
+- The first reading sets the starting point. Usage shows only once your utility publishes more.
+- Check that **Show average power on the meter** is on. The watts are an average for the newest published hour, not a live reading, so they change only when your utility publishes more.
+
+## Start over
+
+Stop Homebridge, delete the `homebridge-opower` folder in your Homebridge storage folder, and start it again. This deletes saved history. Most utilities keep about three years in Opower, so the plugin can download it again.
+
+## Report a problem
+
+Open an issue with the plugin's log lines and your Homebridge and Node.js versions. The log shows only the last four digits of your account number. Never post your password or the whole `config.json`.

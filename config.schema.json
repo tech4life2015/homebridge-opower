@@ -1,0 +1,119 @@
+{
+  "pluginAlias": "Opower",
+  "pluginType": "platform",
+  "singular": true,
+  "customUi": true,
+  "strictValidation": false,
+  "headerDisplay": "Adds your electric usage from an Opower-backed utility, such as Evergy, to Apple Home's Energy view. Needs Homebridge 2.5+, Matter turned on for this bridge, and iOS 27. Utilities publish usage about a day late, so this is not a live power meter.",
+  "footerDisplay": "Unofficial. Not affiliated with or endorsed by Oracle (Opower) or any utility.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "Opower",
+        "required": true
+      },
+      "utility": {
+        "title": "Utility",
+        "type": "string",
+        "required": true,
+        "oneOf": [
+          {
+            "title": "Evergy",
+            "enum": [
+              "evergy"
+            ]
+          },
+          {
+            "title": "Burbank Water and Power (not yet tested)",
+            "enum": [
+              "bwp"
+            ]
+          },
+          {
+            "title": "Clark Public Utilities (not yet tested)",
+            "enum": [
+              "clark"
+            ]
+          },
+          {
+            "title": "Glendale Water and Power (not yet tested)",
+            "enum": [
+              "gwp"
+            ]
+          },
+          {
+            "title": "NIPSCO (not yet tested)",
+            "enum": [
+              "nipsco"
+            ]
+          },
+          {
+            "title": "Rhode Island Energy (not yet tested)",
+            "enum": [
+              "rienergy"
+            ]
+          }
+        ]
+      },
+      "username": {
+        "title": "Username",
+        "type": "string",
+        "description": "The username you use on your utility's website.",
+        "required": true
+      },
+      "password": {
+        "title": "Password",
+        "type": "string",
+        "description": "Stored in your Homebridge config.json and sent only to your utility's sign-in service.",
+        "required": true,
+        "x-schema-form": {
+          "type": "password"
+        }
+      },
+      "refreshHours": {
+        "title": "Check for new usage every (hours)",
+        "type": "integer",
+        "default": 6,
+        "minimum": 1,
+        "maximum": 24
+      },
+      "historyDays": {
+        "title": "Days of past usage to download",
+        "type": "integer",
+        "default": 90,
+        "minimum": 7,
+        "maximum": 1095,
+        "description": "Saved on your Homebridge server, including as a spreadsheet-ready CSV file."
+      },
+      "matterEstimatedPower": {
+        "title": "Show average power on the meter",
+        "type": "boolean",
+        "default": true,
+        "description": "Reports the average watts of the latest published hour. That hour is usually from yesterday, but Apple Home will show it as current."
+      }
+    }
+  },
+  "layout": [
+    "name",
+    "utility",
+    "username",
+    {
+      "key": "password",
+      "type": "password"
+    },
+    {
+      "type": "fieldset",
+      "title": "Advanced",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "refreshHours",
+        "historyDays",
+        "matterEstimatedPower"
+      ]
+    }
+  ]
+}

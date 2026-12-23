@@ -1,0 +1,37 @@
+import { evergy } from './evergy.js';
+import { opowerDirect } from './opowerDirect.js';
+import type { Utility } from './types.js';
+
+export type { OpowerSession, Utility } from './types.js';
+
+/**
+ * Every supported utility, in the order the settings page lists them. Gas-only utilities are left
+ * out because Apple Home's Energy view shows electricity only.
+ */
+export const UTILITIES: readonly Utility[] = [
+  evergy,
+  opowerDirect({
+    id: 'bwp', name: 'Burbank Water and Power', shortName: 'BWP', website: 'burbankwaterandpower.com',
+    timeZone: 'America/Los_Angeles', subdomain: 'bwp',
+  }),
+  opowerDirect({
+    id: 'clark', name: 'Clark Public Utilities', shortName: 'Clark Public Utilities', website: 'clarkpublicutilities.com',
+    timeZone: 'America/Los_Angeles', subdomain: 'clrk',
+  }),
+  opowerDirect({
+    id: 'gwp', name: 'Glendale Water and Power', shortName: 'GWP', website: 'glendaleca.gov/gwp',
+    timeZone: 'America/Los_Angeles', subdomain: 'gwp',
+  }),
+  opowerDirect({
+    id: 'nipsco', name: 'NIPSCO', shortName: 'NIPSCO', website: 'nipsco.com',
+    timeZone: 'America/Indiana/Indianapolis', subdomain: 'nipsco', utilityCode: 'nie',
+  }),
+  opowerDirect({
+    id: 'rienergy', name: 'Rhode Island Energy', shortName: 'RI Energy', website: 'rienergy.com',
+    timeZone: 'America/New_York', subdomain: 'rienergy', utilityCode: 'ngri',
+  }),
+];
+
+export function findUtility(id: unknown): Utility | undefined {
+  return UTILITIES.find((utility) => utility.id === id);
+}

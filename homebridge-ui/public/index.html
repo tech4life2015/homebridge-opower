@@ -1,0 +1,376 @@
+<style>
+  .usage {
+    color-scheme: light;
+    --surface: #ffffff; --ink: #191919; --ink-2: #666666; --grid: #e4e4e4; --series: #257de0;
+    background: var(--surface); color: var(--ink); border-radius: 8px; padding: 16px; margin-bottom: 20px;
+  }
+  .usage.dark {
+    color-scheme: dark;
+    --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #333333; --series: #338ced;
+  }
+  .usage h2 { font-size: 1.1rem; margin: 0 0 4px; color: inherit; }
+  .usage p { color: var(--ink-2); font-size: .85rem; margin: 0 0 12px; }
+  .usage .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .usage select#utility { display: block; width: 100%; padding: 8px 10px; font-size: 1rem; margin-bottom: 12px; }
+  .usage select { background: var(--surface); color: var(--ink); border: 1px solid var(--grid); border-radius: 6px; padding: 5px 8px; font-size: .85rem; }
+  .usage .plot { position: relative; }
+  .usage svg { display: block; width: 100%; height: 220px; overflow: visible; }
+  .usage svg text { fill: var(--ink-2); font-size: 11px; }
+  .usage .bar { fill: var(--series); }
+  .usage .hit { fill: transparent; outline: none; }
+  .usage g:hover .bar, .usage g:focus-within .bar { opacity: .75; }
+  .usage .tip {
+    position: absolute; top: 0; pointer-events: none; white-space: nowrap; background: var(--surface); color: var(--ink-2);
+    border: 1px solid var(--grid); border-radius: 6px; padding: 6px 10px; font-size: .8rem;
+  }
+  .usage .tip strong { display: block; color: var(--ink); font-size: .95rem; }
+  .usage details { margin-top: 12px; font-size: .85rem; }
+  .usage .scroll { max-height: 240px; overflow: auto; margin-top: 8px; }
+  .usage table { width: 100%; border-collapse: collapse; }
+  .usage th, .usage td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+  .usage th:first-child, .usage td:first-child { text-align: left; }
+  .usage label { display: block; font-size: .9rem; margin: 0 0 4px; }
+  .usage input:not([type="checkbox"]) {
+    display: block; width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--grid); border-radius: 6px;
+    padding: 8px 10px; font-size: 1rem; margin-bottom: 12px;
+  }
+  .usage .reveal { display: flex; gap: 8px; align-items: flex-start; }
+  .usage .quiet { background: none; color: var(--ink); border: 1px solid var(--grid); border-radius: 6px; padding: 8px 12px; font-size: 1rem; }
+  .usage .state .quiet { padding: 5px 12px; font-size: .85rem; }
+  .usage .check { display: flex; gap: 8px; align-items: baseline; }
+  .usage .state { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0 0; font-size: .85rem; color: var(--ink-2); }
+  .usage .pill { border-radius: 999px; padding: 4px 12px; font-weight: 600; color: #ffffff; background: #1f7a3d; }
+  .usage .pill.bad { background: #b3261e; }
+  .usage .state button { margin-left: auto; }
+  .usage #login-fields, .usage #matter-steps { margin-top: 12px; }
+  .usage ol { font-size: .9rem; margin: 0; padding-left: 20px; }
+  .usage li { margin-bottom: 4px; }
+  .usage > details > summary { font-size: 1.1rem; }
+  .usage > details { margin-top: 0; }
+  .usage > details[open] > summary { margin-bottom: 12px; }
+  .support { font-size: .85rem; text-align: center; }
+  .usage [hidden] { display: none; }
+</style>
+
+<section class="usage" id="login">
+  <h2 id="login-title">Step 1: Sign in to your utility</h2>
+  <div class="state" id="login-state" hidden>
+    <span class="pill" id="login-pill"></span>
+    <span id="login-detail"></span>
+    <button type="button" class="quiet" id="login-update">Update sign-in</button>
+  </div>
+  <div id="login-fields">
+    <label for="utility">Utility</label>
+    <select id="utility"><option value="">Choose your utility</option></select>
+    <p id="utility-note" hidden></p>
+    <p id="login-hint">Use the same username and password as your utility's website.</p>
+    <label for="username">Username</label>
+    <input id="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <label for="password">Password</label>
+    <div class="reveal">
+      <input id="password" type="password" autocomplete="off">
+      <button type="button" class="quiet" id="reveal" aria-controls="password">Show</button>
+    </div>
+    <p><span id="password-note"></span> Your login is stored on your Homebridge server. After a change, save and restart Homebridge.</p>
+  </div>
+</section>
+
+<section class="usage" id="matter">
+  <h2>Step 2: Add the meter to Apple Home</h2>
+  <p id="matter-intro">Matter is required. The normal HomeKit code does not work for this plugin.</p>
+  <div class="state" role="status"><span class="pill" id="matter-pill"></span><span id="matter-detail"></span></div>
+  <button type="button" class="btn btn-primary" id="matter-on" hidden>Turn on Matter</button>
+  <ol id="matter-steps" hidden>
+    <li>Save these settings and restart Homebridge.</li>
+    <li id="matter-code"></li>
+    <li>In the Home app, choose <strong>Add Accessory</strong> and scan that code.</li>
+  </ol>
+</section>
+
+<section class="usage" id="usage" hidden>
+  <h2>Electric usage</h2>
+  <p id="summary"></p>
+  <div id="history">
+    <div class="controls">
+      <select id="range" aria-label="Time range">
+        <option value="30">Last 30 days</option>
+        <option value="90">Last 90 days</option>
+        <option value="months">By month</option>
+      </select>
+      <select id="account" aria-label="Account"></select>
+    </div>
+    <div class="plot"><svg id="chart" role="group" aria-label="Electric usage in kilowatt-hours"></svg><div class="tip" id="tip" hidden></div></div>
+    <details>
+      <summary>Show as a table</summary>
+      <div class="scroll"><table><thead><tr><th>Period</th><th>kWh</th><th>Cost</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </details>
+    <p id="csv" style="margin: 12px 0 0"></p>
+  </div>
+</section>
+
+<section class="usage">
+  <details>
+    <summary>More settings</summary>
+    <label for="refreshHours">Check for new usage every (hours)</label>
+    <input id="refreshHours" type="number" inputmode="numeric" min="1" max="24" step="1" placeholder="6">
+    <label for="historyDays">Days of past usage to download</label>
+    <input id="historyDays" type="number" inputmode="numeric" min="7" max="1095" step="1" placeholder="90">
+    <label class="check"><input id="matterEstimatedPower" type="checkbox"> Show average power on the meter</label>
+    <p>Apple Home shows these watts as current, but they are the average of the newest hour your utility has published, usually from yesterday.</p>
+    <label for="name">Name in the Homebridge log</label>
+    <input id="name" type="text" placeholder="Opower">
+  </details>
+</section>
+
+<p class="support">Find this plugin useful? <a href="https://buymeacoffee.com/foroic" target="_blank" rel="noopener noreferrer">Buy me a coffee</a> to support updates.</p>
+
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const SVG = 'http://www.w3.org/2000/svg';
+  const draw = (parent, name, attributes, text) => {
+    const node = document.createElementNS(SVG, name);
+    for (const [key, value] of Object.entries(attributes)) {
+      node.setAttribute(key, value);
+    }
+    if (text !== undefined) {
+      node.textContent = text;
+    }
+    return parent.appendChild(node);
+  };
+  const kwh = (value) => `${value.toLocaleString('en-US', { maximumFractionDigits: 1 })} kWh`;
+  const money = (value) => (value === null ? '–' : value.toLocaleString('en-US', { style: 'currency', currency: 'USD' }));
+  const dateLabel = (date, options) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', ...options });
+
+  let accounts = [];
+
+  function periods(days, range) {
+    if (range !== 'months') {
+      return days.slice(-Number(range)).map((day) => ({
+        ...day, short: dateLabel(day.date, { month: 'short', day: 'numeric' }),
+        long: dateLabel(day.date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }),
+      }));
+    }
+    const months = new Map();
+    for (const day of days) {
+      const key = day.date.slice(0, 7);
+      const month = months.get(key) ?? { kwh: 0, cost: 0, count: 0, date: `${key}-01` };
+      month.kwh += day.kwh;
+      month.cost = month.cost === null || day.cost === null ? null : month.cost + day.cost;
+      month.count++;
+      months.set(key, month);
+    }
+    return [...months.values()].map((month) => {
+      const [year, number] = month.date.split('-').map(Number);
+      const partial = month.count < new Date(Date.UTC(year, number, 0)).getUTCDate();
+      return {
+        ...month, short: dateLabel(month.date, { month: 'short', year: 'numeric' }),
+        long: dateLabel(month.date, { month: 'long', year: 'numeric' }) + (partial ? ` (${month.count} days)` : ''),
+      };
+    });
+  }
+
+  function niceStep(span) {
+    const power = 10 ** Math.floor(Math.log10(span / 4));
+    return [1, 2, 5, 10].map((factor) => factor * power).find((step) => span / step <= 5);
+  }
+
+  function render() {
+    const account = accounts[Number($('account').value) || 0];
+    const items = periods(account.days, $('range').value);
+    const svg = $('chart');
+    svg.replaceChildren();
+    $('tip').hidden = true;
+    const width = svg.clientWidth || 600;
+    const height = 220;
+    const left = 44;
+    const bottom = height - 22;
+    const top = 18;
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    const highest = Math.max(1, ...items.map((item) => item.kwh));
+    const lowest = Math.min(0, ...items.map((item) => item.kwh)); // Solar homes can have net-export days.
+    const step = niceStep(highest - lowest);
+    const max = Math.ceil(highest / step) * step;
+    const min = Math.floor(lowest / step) * step;
+    const y = (value) => bottom - ((value - min) / (max - min)) * (bottom - top);
+    for (let tick = min; tick <= max + step / 2; tick += step) {
+      draw(svg, 'line', { x1: left, x2: width, y1: y(tick), y2: y(tick), stroke: 'var(--grid)' });
+      draw(svg, 'text', { x: left - 8, y: y(tick) + 4, 'text-anchor': 'end' }, Number(tick.toFixed(2)).toLocaleString('en-US'));
+    }
+    draw(svg, 'text', { x: left - 8, y: 8, 'text-anchor': 'end' }, 'kWh');
+
+    const band = (width - left) / items.length;
+    const barWidth = Math.max(1, Math.min(24, band - 2));
+    const every = Math.ceil(items.length / Math.max(1, Math.floor((width - left) / 64)));
+    items.forEach((item, index) => {
+      const center = left + band * (index + 0.5);
+      const x = center - barWidth / 2;
+      const base = y(0);
+      const end = y(item.kwh);
+      const sign = Math.sign(end - base);
+      const radius = Math.min(4, barWidth / 2, Math.abs(end - base));
+      const group = draw(svg, 'g', {});
+      draw(group, 'path', {
+        class: 'bar',
+        d: `M${x},${base}V${end - sign * radius}Q${x},${end} ${x + radius},${end}H${x + barWidth - radius}` +
+          `Q${x + barWidth},${end} ${x + barWidth},${end - sign * radius}V${base}Z`,
+      });
+      const hit = draw(group, 'rect', {
+        class: 'hit', x: center - band / 2, y: top, width: band, height: bottom - top, tabindex: 0, role: 'img',
+        'aria-label': `${item.long}: ${kwh(item.kwh)}, ${item.cost === null ? 'cost not published' : money(item.cost)}`,
+      });
+      const show = () => {
+        const tip = $('tip');
+        const value = document.createElement('strong');
+        value.textContent = kwh(item.kwh) + (item.cost === null ? '' : ` · ${money(item.cost)}`);
+        tip.replaceChildren(value, item.long);
+        tip.hidden = false;
+        tip.style.left = `${Math.max(0, Math.min(center - tip.offsetWidth / 2, width - tip.offsetWidth))}px`;
+      };
+      hit.addEventListener('pointerenter', show);
+      hit.addEventListener('focus', show);
+      hit.addEventListener('pointerleave', () => { $('tip').hidden = true; });
+      hit.addEventListener('blur', () => { $('tip').hidden = true; });
+      if (index % every === 0) {
+        draw(svg, 'text', { x: center, y: height - 4, 'text-anchor': 'middle' }, item.short);
+      }
+    });
+
+    $('rows').replaceChildren(...items.slice().reverse().map((item) => {
+      const row = document.createElement('tr');
+      for (const text of [item.long, kwh(item.kwh), money(item.cost)]) {
+        row.appendChild(document.createElement('td')).textContent = text;
+      }
+      return row;
+    }));
+    const latest = account.days.at(-1);
+    const bill = account.forecast?.usageToDate ?? null;
+    $('summary').textContent = `${kwh(latest.kwh)} on ${dateLabel(latest.date, { month: 'long', day: 'numeric' })}, the latest complete day.` +
+      (bill === null ? '' : ` This bill so far: ${kwh(bill)}, ${money(account.forecast.costToDate)}.`);
+    $('csv').textContent = `Hourly data is saved on your Homebridge server at ${account.csvPath}`;
+  }
+
+  /** Give the plugin its own Matter bridge, or add Matter to the one it has. */
+  function withMatter(config, port) {
+    const octet = () => Math.floor(Math.random() * 256).toString(16).padStart(2, '0').toUpperCase();
+    // Nothing here uses HomeKit's older protocol, so a new bridge offers only the Matter code.
+    const bridge = config._bridge ?? { username: ['0E', ...Array.from({ length: 5 }, octet)].join(':'), hap: { enabled: false } };
+    return { ...config, _bridge: { ...bridge, matter: { port: bridge.matter?.port ?? port } } };
+  }
+
+  function showMatter({ mainBridge, paired }) {
+    const { _bridge: bridge } = config;
+    const on = bridge ? Boolean(bridge.matter) && bridge.matter.enabled !== false && !bridge.matter.externalsOnly : mainBridge;
+    $('matter-on').hidden = on;
+    // Once the meter is in Apple Home, nothing is left to explain.
+    $('matter-intro').hidden = on && paired;
+    $('matter-steps').hidden = !on || paired;
+    $('matter-pill').textContent = on ? '✓ Matter is on' : '✕ Matter is off';
+    $('matter-pill').classList.toggle('bad', !on);
+    $('matter-detail').textContent = on ? (paired ? 'Your meter is added' : '') : 'Usage cannot reach Apple Home';
+    $('matter-code').textContent = bridge
+      ? 'On the Homebridge Plugins page, open this plugin\'s menu, choose Child Bridge Config, and find the Matter code.'
+      : 'Find the Matter code of your main Homebridge bridge. If that bridge is already in the Home app, the meter appears by itself.';
+  }
+
+  /** After a sign-in, one line replaces the login boxes until they are needed again. */
+  function showLogin({ time, error, refused }) {
+    const when = new Date(time * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+    $('login-pill').textContent = refused ? '✕ Sign-in did not work' : error ? '✕ Last check failed' : '✓ Connected';
+    $('login-pill').classList.toggle('bad', Boolean(error));
+    $('login-detail').textContent = error ? `${error} (${when}).${refused ? '' : ' The plugin will try again by itself.'}` : `Last checked ${when}`;
+    $('login-update').hidden = refused;
+    $('login-fields').hidden = !refused;
+    $('login-state').hidden = false;
+  }
+
+  if (await homebridge.userCurrentLightingMode() === 'dark') {
+    document.querySelectorAll('.usage').forEach((section) => section.classList.add('dark'));
+  }
+
+  const [saved, ...others] = await homebridge.getPluginConfig();
+  let config = saved ?? { name: 'Opower' };
+  // Homebridge writes this to disk when someone selects Save.
+  const update = (changes) => {
+    config = { ...config, ...changes };
+    return homebridge.updatePluginConfig([config, ...others]);
+  };
+
+  for (const key of ['username', 'password', 'name']) {
+    $(key).value = config[key] ?? '';
+    $(key).addEventListener('input', () => update({ [key]: $(key).value || (key === 'name' ? 'Opower' : '') }));
+  }
+  for (const key of ['refreshHours', 'historyDays']) {
+    const input = $(key);
+    // An empty box means the default. JSON leaves out undefined values.
+    const read = () => input.value === '' ? undefined : Math.round(Math.min(input.max, Math.max(input.min, Number(input.value))));
+    input.value = config[key] ?? '';
+    input.addEventListener('input', () => update({ [key]: read() }));
+    input.addEventListener('change', () => { input.value = read() ?? ''; });
+  }
+  $('matterEstimatedPower').checked = config.matterEstimatedPower !== false;
+  $('matterEstimatedPower').addEventListener('change', (event) => update({ matterEstimatedPower: event.target.checked }));
+  $('reveal').addEventListener('click', () => {
+    const hidden = $('password').type === 'text';
+    $('password').type = hidden ? 'password' : 'text';
+    $('reveal').textContent = hidden ? 'Show' : 'Hide';
+  });
+
+  // The utility decides where the password goes, so the page names it.
+  const utilities = await homebridge.request('/utilities').catch(() => []);
+  const showUtility = () => {
+    const utility = utilities.find(({ id }) => id === $('utility').value);
+    $('login-title').textContent = `Step 1: Sign in to ${utility?.name ?? 'your utility'}`;
+    $('login-hint').textContent = `Use the same username and password as ${utility?.website ?? 'your utility\'s website'}.`;
+    $('password-note').textContent = utility?.passwordNote ?? '';
+    $('utility-note').hidden = !utility || utility.tested;
+    $('utility-note').textContent = 'This utility\'s sign-in has not been tested with a real account yet. If it does not work, please open an issue on GitHub.';
+  };
+  for (const utility of utilities) {
+    $('utility').add(new Option(utility.tested ? utility.name : `${utility.name} (not yet tested)`, utility.id));
+  }
+  $('utility').value = config.utility ?? '';
+  $('utility').addEventListener('change', () => {
+    update({ utility: $('utility').value || undefined });
+    showUtility();
+  });
+  showUtility();
+
+  $('login-update').addEventListener('click', () => {
+    $('login-fields').hidden = false;
+    $('login-update').hidden = true;
+    $('username').focus();
+  });
+  const lastSignIn = config.utility && config.username && config.password ? await homebridge.request('/sign-in').catch(() => null) : null;
+  if (lastSignIn) {
+    showLogin(lastSignIn);
+  }
+
+  // Without a port, Homebridge picks one itself.
+  const matter = await homebridge.request('/matter').catch(() => ({ mainBridge: false, paired: false }));
+  if (!saved) {
+    await update(matter.mainBridge ? {} : withMatter(config, matter.port));
+  }
+  $('matter-on').addEventListener('click', async () => {
+    await update(withMatter(config, matter.port));
+    showMatter(matter);
+  });
+  showMatter(matter);
+  try {
+    accounts = (await homebridge.request('/usage')).filter((account) => account.days.length > 0);
+  } catch (error) {
+    homebridge.toast.error(error.message, 'Could not load saved usage');
+    return;
+  }
+  if (accounts.length === 0) {
+    return;
+  }
+  $('usage').hidden = false;
+  accounts.forEach((account, index) => $('account').add(new Option(`Account ending ${account.label}`, index)));
+  $('account').hidden = accounts.length === 1;
+  $('range').addEventListener('change', render);
+  $('account').addEventListener('change', render);
+  window.addEventListener('resize', render);
+  render();
+})();
+</script>
