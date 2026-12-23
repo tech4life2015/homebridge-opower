@@ -13,6 +13,7 @@ body:
       options:
         - AEP Ohio
         - AEP Texas
+        - AES Indiana
         - Appalachian Power
         - Burbank Water and Power
         - Clark Public Utilities
@@ -26,6 +27,8 @@ body:
         - Public Service Company of Oklahoma
         - Puget Sound Energy
         - Rhode Island Energy
+        - Sacramento Municipal Utility District
+        - Seattle City Light
         - Southern Maryland Electric Cooperative
         - Southwestern Electric Power Company
     validations:

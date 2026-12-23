@@ -1,7 +1,10 @@
 import { aepUtilities } from './aep.js';
+import { aesIndiana } from './aesIndiana.js';
 import { evergy } from './evergy.js';
 import { opowerDirect } from './opowerDirect.js';
+import { seattleCityLight } from './seattle.js';
 import { duquesneLight, lafayetteUtilities, pugetSoundEnergy, smeco } from './simple.js';
+import { smud } from './smud.js';
 import type { Utility } from './types.js';
 
 export type { OpowerSession, Utility } from './types.js';
@@ -17,6 +20,9 @@ const ALL: Utility[] = [
   lafayetteUtilities,
   smeco,
   ...aepUtilities,
+  seattleCityLight,
+  smud,
+  aesIndiana,
   opowerDirect({
     id: 'bwp', name: 'Burbank Water and Power', shortName: 'BWP', website: 'burbankwaterandpower.com',
     timeZone: 'America/Los_Angeles', subdomain: 'bwp',

@@ -31,6 +31,10 @@ function describePath(url: URL): string {
 /** A small cookie-keeping HTTP session: Node's fetch has no cookie jar of its own. */
 export class HttpSession {
   private readonly jar = new CookieJar();
+  /** Where the last request ended up after redirects, with any #fragment the last redirect named. */
+  lastUrl = '';
+  /** Every address the last request visited, the redirects first and lastUrl at the end. */
+  lastChain: string[] = [];
 
   constructor(private readonly fetchImpl: FetchLike = fetch) {}
 
@@ -48,7 +52,9 @@ export class HttpSession {
       headers['content-type'] = options.json !== undefined ? 'application/json' : 'application/x-www-form-urlencoded';
     }
 
+    this.lastChain = [];
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+      this.lastChain.push(target.href);
       const response = await this.send(target, method, headers, body);
       const location = response.headers.get('location');
       if (response.status >= 300 && response.status < 400 && location && !options.noRedirect) {
@@ -72,6 +78,7 @@ export class HttpSession {
         target = next;
         continue;
       }
+      this.lastUrl = target.href;
       const redirect = options.noRedirect && response.status >= 300 && response.status < 400;
       if (!response.ok && !redirect && !options.allowErrors) {
         await response.body?.cancel();

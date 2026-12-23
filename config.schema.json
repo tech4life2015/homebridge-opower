@@ -33,6 +33,12 @@
             ]
           },
           {
+            "title": "AES Indiana (untested)",
+            "enum": [
+              "aesindiana"
+            ]
+          },
+          {
             "title": "Appalachian Power (untested)",
             "enum": [
               "appalachianpower"
@@ -108,6 +114,18 @@
             "title": "Rhode Island Energy (untested)",
             "enum": [
               "rienergy"
+            ]
+          },
+          {
+            "title": "Sacramento Municipal Utility District (untested)",
+            "enum": [
+              "smud"
+            ]
+          },
+          {
+            "title": "Seattle City Light (untested)",
+            "enum": [
+              "scl"
             ]
           },
           {
