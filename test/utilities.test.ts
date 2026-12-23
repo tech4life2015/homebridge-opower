@@ -34,7 +34,7 @@ describe('utility list', () => {
 
   it('explains a missing or unknown utility', () => {
     expect(() => parseConfig({ platform: 'Opower', username: 'u', password: 'p' })).toThrow('Choose your utility');
-    expect(() => parseConfig({ platform: 'Opower', utility: 'pge', username: 'u', password: 'p' })).toThrow('not a utility');
+    expect(() => parseConfig({ platform: 'Opower', utility: 'nope', username: 'u', password: 'p' })).toThrow('not a utility');
     expect(() => parseConfig({ platform: 'Opower', utility: 'nipsco' })).toThrow('nipsco.com username');
   });
 });

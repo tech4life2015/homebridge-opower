@@ -11,7 +11,7 @@ import { duquesneLight, lafayetteUtilities, pugetSoundEnergy, smeco } from './si
 import { smud } from './smud.js';
 import type { Utility } from './types.js';
 
-export type { OpowerSession, Utility } from './types.js';
+export type { LoginData, MfaHandler, OpowerSession, Utility } from './types.js';
 
 /**
  * Every supported utility, in the order the settings page lists them. Gas-only utilities are left

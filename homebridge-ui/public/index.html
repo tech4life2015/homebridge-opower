@@ -42,7 +42,8 @@
   .usage .pill { border-radius: 999px; padding: 4px 12px; font-weight: 600; color: #ffffff; background: #1f7a3d; }
   .usage .pill.bad { background: #b3261e; }
   .usage .state button { margin-left: auto; }
-  .usage #login-fields, .usage #matter-steps { margin-top: 12px; }
+  .usage #login-fields, .usage #matter-steps, .usage #code-fields { margin-top: 12px; }
+  .usage #code-option { display: block; width: 100%; padding: 8px 10px; font-size: 1rem; margin-bottom: 12px; }
   .usage ol { font-size: .9rem; margin: 0; padding-left: 20px; }
   .usage li { margin-bottom: 4px; }
   .usage > details > summary { font-size: 1.1rem; }
@@ -71,7 +72,27 @@
       <input id="password" type="password" autocomplete="off">
       <button type="button" class="quiet" id="reveal" aria-controls="password">Show</button>
     </div>
+    <div id="totp-fields" hidden>
+      <label for="totpSecret">Authenticator secret key (only if two-step sign-in is on)</label>
+      <input id="totpSecret" type="password" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <p>The key your utility showed when you set up an authenticator app, not a 6-digit code. The plugin makes each code from it.</p>
+    </div>
     <p><span id="password-note"></span> Your login is stored on your Homebridge server. After a change, save and restart Homebridge.</p>
+  </div>
+  <div id="code-fields" hidden>
+    <p id="code-intro">This utility sends a code the first time this server signs in, and again now and then. Enter your login above, then get a code here. After that, restart Homebridge.</p>
+    <button type="button" class="btn btn-primary" id="code-start">Send code</button>
+    <div id="code-choose" hidden>
+      <label for="code-option">Where should the code go?</label>
+      <select id="code-option"></select>
+      <button type="button" class="quiet" id="code-send">Send</button>
+    </div>
+    <div id="code-enter" hidden>
+      <label for="code">Code</label>
+      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code">
+      <button type="button" class="btn btn-primary" id="code-verify">Confirm</button>
+    </div>
+    <p id="code-status" role="status"></p>
   </div>
 </section>
 
@@ -296,7 +317,7 @@
     return homebridge.updatePluginConfig([config, ...others]);
   };
 
-  for (const key of ['username', 'password', 'name']) {
+  for (const key of ['username', 'password', 'name', 'totpSecret']) {
     $(key).value = config[key] ?? '';
     $(key).addEventListener('input', () => update({ [key]: $(key).value || (key === 'name' ? 'Opower' : '') }));
   }
@@ -324,6 +345,8 @@
     $('login-hint').textContent = `Use the same username and password as ${utility?.website ?? 'your utility\'s website'}.`;
     $('password-note').textContent = utility?.passwordNote ?? '';
     $('utility-note').hidden = !utility || utility.tested;
+    $('totp-fields').hidden = utility?.codes !== 'totp';
+    $('code-fields').hidden = utility?.codes !== 'remembered';
     $('utility-note').replaceChildren(
       'Untested: nobody has reported this utility working yet. Whether it works or not, please ',
       Object.assign(document.createElement('a'), {
@@ -342,6 +365,42 @@
     showUtility();
   });
   showUtility();
+
+  // Codes: the server signs in with what is typed here, then sends and checks the code.
+  const codeStep = (step) => {
+    // A refused code leaves the boxes as they are, so the person can try again.
+    if (step.status !== 'refused') {
+      $('code-choose').hidden = step.status !== 'choose';
+      $('code-enter').hidden = step.status !== 'enter-code';
+    }
+    if (step.status === 'choose') {
+      $('code-option').replaceChildren(...Object.entries(step.options).map(([id, label]) => new Option(label, id)));
+    }
+    $('code-status').textContent = {
+      'signed-in': 'Signed in without a code. Save and restart Homebridge.',
+      choose: '',
+      'enter-code': 'Check your email or phone for the code.',
+      saved: 'Code accepted. Save and restart Homebridge, and it will sign in without asking again for a while.',
+      refused: step.message,
+    }[step.status] ?? '';
+  };
+  const codeCall = async (path, body, button) => {
+    button.disabled = true;
+    try {
+      codeStep(await homebridge.request(path, body));
+    } catch (error) {
+      $('code-status').textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+  $('code-start').addEventListener('click', () => codeCall('/code/start', {
+    utility: config.utility, username: config.username, password: config.password, totpSecret: config.totpSecret,
+  }, $('code-start')));
+  $('code-send').addEventListener('click', async () => {
+    await codeCall('/code/send', { option: $('code-option').value }, $('code-send'));
+  });
+  $('code-verify').addEventListener('click', () => codeCall('/code/verify', { code: $('code').value }, $('code-verify')));
 
   $('login-update').addEventListener('click', () => {
     $('login-fields').hidden = false;

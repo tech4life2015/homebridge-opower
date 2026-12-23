@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { HomebridgePluginUiServer } from '@homebridge/plugin-ui-utils';
 
+import { CodeEntry } from '../dist/codeEntry.js';
 import { DATA_DIRECTORY, PLATFORM_NAME, PLUGIN_NAME } from '../dist/settings.js';
 import { AccountStore, loadSignIn } from '../dist/store.js';
 import { UTILITIES } from '../dist/utilities/index.js';
@@ -11,7 +12,12 @@ import { UTILITIES } from '../dist/utilities/index.js';
 class OpowerUiServer extends HomebridgePluginUiServer {
   constructor() {
     super();
+    this.codes = new CodeEntry(join(this.homebridgeStoragePath, DATA_DIRECTORY));
     this.onRequest('/utilities', () => this.utilities());
+    // Sign-in codes: start a sign-in, send the code where the person picks, then enter it.
+    this.onRequest('/code/start', (login) => this.codes.start(login ?? {}));
+    this.onRequest('/code/send', ({ option } = {}) => this.codes.send(String(option ?? '')));
+    this.onRequest('/code/verify', ({ code } = {}) => this.codes.verify(String(code ?? '')));
     this.onRequest('/usage', () => this.usage());
     this.onRequest('/sign-in', () => this.signIn());
     this.onRequest('/matter', () => this.matter());
@@ -51,7 +57,7 @@ class OpowerUiServer extends HomebridgePluginUiServer {
   }
 
   utilities() {
-    return UTILITIES.map(({ id, name, website, tested, passwordNote }) => ({ id, name, website, tested, passwordNote }));
+    return UTILITIES.map(({ id, name, website, tested, passwordNote, codes }) => ({ id, name, website, tested, passwordNote, codes: codes ?? 'none' }));
   }
 
   async signIn() {

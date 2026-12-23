@@ -1,19 +1,61 @@
 #!/usr/bin/env node
-/** Check a utility login outside Homebridge. Reads OPOWER_UTILITY, OPOWER_USERNAME and OPOWER_PASSWORD. */
-import { checkLogin } from './check.js';
+/**
+ * Check a utility login outside Homebridge. Reads OPOWER_UTILITY, OPOWER_USERNAME, OPOWER_PASSWORD
+ * and, for Con Edison and O&R with two-step sign-in, OPOWER_TOTP_SECRET. Asks for a code when the
+ * utility sends one.
+ */
+import { createInterface } from 'node:readline/promises';
+
+import { checkLogin, type CheckedAccount } from './check.js';
+import { CodeNeededError } from './opower/errors.js';
 import { UTILITIES } from './utilities/index.js';
 
-const { OPOWER_UTILITY: utility, OPOWER_USERNAME: username, OPOWER_PASSWORD: password } = process.env;
+const env = process.env;
+const raw = { utility: env.OPOWER_UTILITY, username: env.OPOWER_USERNAME, password: env.OPOWER_PASSWORD, totpSecret: env.OPOWER_TOTP_SECRET };
+const log = { info: console.log, debug: console.log };
+
+async function withCode(error: CodeNeededError): Promise<CheckedAccount[]> {
+  if (!process.stdin.isTTY) {
+    throw error;
+  }
+  const ask = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const options = Object.entries(await error.handler.options());
+    if (options.length > 0) {
+      options.forEach(([, label], index) => console.log(`  ${index + 1}. ${label}`));
+      const pick = Number(await ask.question('Where should the code go? ')) - 1;
+      const option = options[pick];
+      if (!option) {
+        throw new Error('No such choice');
+      }
+      await error.handler.select(option[0]);
+    }
+    const loginData = await error.handler.submit(await ask.question('Code: '));
+    console.log('Code accepted. Checking the login again...');
+    return await checkLogin(raw, log, undefined, loginData);
+  } finally {
+    ask.close();
+  }
+}
+
 if (process.argv.includes('--list')) {
   for (const item of UTILITIES) {
-    console.log(`${item.id.padEnd(10)} ${item.name}${item.tested ? '' : ' (untested)'}`);
+    console.log(`${item.id.padEnd(16)} ${item.name}${item.tested ? '' : ' (untested)'}`);
   }
-} else if (!utility || !username || !password) {
+} else if (!raw.utility || !raw.username || !raw.password) {
   console.error('Set OPOWER_UTILITY, OPOWER_USERNAME and OPOWER_PASSWORD first. Run with --list to see utility ids.');
   process.exitCode = 1;
 } else {
   try {
-    const accounts = await checkLogin({ utility, username, password }, { info: console.log, debug: console.log });
+    let accounts: CheckedAccount[];
+    try {
+      accounts = await checkLogin(raw, log);
+    } catch (error) {
+      if (!(error instanceof CodeNeededError)) {
+        throw error;
+      }
+      accounts = await withCode(error);
+    }
     for (const account of accounts) {
       console.log('  Bill:', account.forecast ?? 'no forecast available');
     }

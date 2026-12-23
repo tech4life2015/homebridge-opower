@@ -1,6 +1,6 @@
 import type { OpowerConfig } from './config.js';
 import { OpowerClient } from './opower/client.js';
-import { AuthError, MfaRequired } from './opower/errors.js';
+import { CodeNeededError, MfaRequired } from './opower/errors.js';
 import { HttpSession, type FetchLike } from './opower/http.js';
 import { AccountStore, loadLoginData, saveLoginData } from './store.js';
 import { LocalTime } from './time.js';
@@ -29,7 +29,7 @@ export async function collect(
     session = await utility.login({ http, username: config.username, password: config.password, loginData, totpSecret: config.totpSecret });
   } catch (error) {
     if (error instanceof MfaRequired) {
-      throw new AuthError(`${utility.shortName} wants a sign-in code. Open the plugin settings and select Send code`);
+      throw new CodeNeededError(`${utility.shortName} wants a sign-in code. Open the plugin settings and select Send code`, error.handler);
     }
     throw error;
   }

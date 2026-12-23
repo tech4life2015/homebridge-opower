@@ -22,3 +22,12 @@ export class MfaRequired extends Error {
     super(message);
   }
 }
+
+/** A sign-in stopped for a code. An AuthError, so Homebridge waits instead of retrying. */
+export class CodeNeededError extends AuthError {
+  override name = 'CodeNeededError';
+
+  constructor(message: string, readonly handler: MfaHandler) {
+    super(message);
+  }
+}
