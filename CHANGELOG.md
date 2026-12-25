@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- New logo: a house outline with a lightning bolt, in `branding/` (SVG and PNG). It replaces the Homebridge wordmark at the top of the README.
+
 ## 0.1.1
 
 - 13 more utilities, untested until someone reports that they work: Exelon's six (ComEd, BGE, PECO, Pepco, Delmarva, Atlantic City Electric), PG&E, Eversource, Con Edison, Orange and Rockland, Seattle City Light, SMUD and AES Indiana. That makes 30.

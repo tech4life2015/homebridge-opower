@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title">
+  <title id="title">Homebridge Opower</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F172A"/><stop offset="1" stop-color="#134E4A"/></linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EEAD4"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <g transform="translate(0,-17)">
+    <path d="M138 236 L256 138 L374 236 L374 380 Q374 396 358 396 L154 396 Q138 396 138 380 Z" fill="none" stroke="url(#stroke)" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M270 208 L214 306 L250 306 L236 368 L298 272 L260 272 Z" fill="url(#bolt)" filter="url(#glow)" transform="translate(0.5,-13)"/>
+  </g>
+</svg>

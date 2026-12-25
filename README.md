@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/homebridge/branding/raw/latest/logos/homebridge-wordmark-logo-vertical.png" width="150" alt="Homebridge">
+  <img src="branding/icon.png" width="150" alt="Homebridge Opower logo: a house outline with a lightning bolt">
 </p>
 
 <div align="center">
