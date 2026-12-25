@@ -2,7 +2,7 @@
   "name": "homebridge-opower",
   "displayName": "Opower Energy",
   "type": "module",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Homebridge plugin that adds your electric usage from Opower-backed utilities, such as Evergy, to Apple Home's Energy view through Matter.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/tech4life2015/homebridge-opower#readme",
