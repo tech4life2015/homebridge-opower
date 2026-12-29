@@ -24,6 +24,8 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
   private failures = 0;
   private timer?: NodeJS.Timeout;
   private stopped = false;
+  /** Updates wait for a restart after a refused sign-in. */
+  private paused = false;
 
   constructor(private readonly log: Logging, rawConfig: PlatformConfig, private readonly api: API) {
     this.directory = join(api.user.storagePath(), DATA_DIRECTORY);
@@ -67,14 +69,17 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
       this.log.warn('Matter is off for this bridge, so usage will not reach Apple Home\'s Energy view. ' +
         'Turn on Matter in the bridge settings to add it.');
     }
-    this.known = await AccountStore.loadAll(this.directory, (message) => this.log.warn(message));
-    const active = this.known.filter((store) => store.active);
-    if (active.length > 0) {
-      await this.publish();
+    try {
+      this.known = await AccountStore.loadAll(this.directory, (message) => this.log.warn(message));
+    } catch (error) {
+      this.log.warn('Could not read the saved usage, so it will be downloaded again:', (error as Error).message);
     }
+    const active = this.known.filter((store) => store.active);
+    // Offer the meters at once, before any network: Apple Home drops one the bridge leaves out.
+    await this.publish();
     const age = active.length > 0 ? Date.now() - Math.min(...active.map((store) => store.lastSuccess)) * 1000 : Infinity;
     // After a refused login, a restart usually means the login was just corrected.
-    const refused = (await loadSignIn(this.directory))?.refused === true;
+    const refused = (await loadSignIn(this.directory).catch(() => undefined))?.refused === true;
     this.schedule(!refused && age >= 0 && age < FRESH ? FRESH - age : 0);
   }
 
@@ -99,16 +104,15 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
       await this.recordSignIn(error as Error);
       if (error instanceof AuthError) {
         // Repeating a bad sign-in could lock the account, so wait for a restart.
+        this.paused = true;
         this.log.error(`${error.message}. Updates are paused until Homebridge restarts.`);
       } else {
         const delay = Math.min(interval, FIRST_RETRY * 2 ** this.failures++);
         this.log.warn(`Update failed: ${(error as Error).message}. Trying again in ${Math.round(delay / MINUTE)} minutes.`);
         this.schedule(delay);
       }
-      if (!this.known.some((store) => store.active)) {
-        return; // Nothing known yet: leave restored accessories alone.
-      }
     }
+    // Keeps the meters offered, with their last reading, even when this update failed.
     await this.publish();
   }
 
@@ -121,9 +125,8 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
     if (this.stopped) {
       return;
     }
-    const stores = this.known.filter((store) => store.active);
     try {
-      await this.matter!.sync(stores);
+      await this.matter!.sync(this.known, { now: Math.floor(Date.now() / 1000), updating: !this.paused });
     } catch (error) {
       this.log.error('Could not update the Matter meter:', (error as Error).message);
     }

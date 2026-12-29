@@ -197,3 +197,29 @@ describe('http', () => {
     await expect(collect(config(), [], directory, log, offline)).rejects.toThrow(ServiceError);
   });
 });
+
+describe('accounts missing from a sign-in', () => {
+  it('keep their meter for a week before they are retired', async () => {
+    const other = { uuid: 'other-account', customerUuid: 'c', label: '9999', hourly: true };
+    const missing = AccountStore.create(directory, other, 'America/Chicago');
+    missing.update(other, [{ start: PUBLISHED - 3600, end: PUBLISHED, kwh: 1, cost: null }],
+      { from: '2026-07-01', today: '2026-07-15', historyDays: 60, complete: true, now: NOW });
+
+    await run({}, [missing]).result;
+    expect(missing.active).toBe(true);
+    await run({}, [missing], {}, NOW + 6 * 86400).result;
+    expect(missing.active).toBe(true);
+    await run({}, [missing], {}, NOW + 7 * 86400).result;
+    expect(missing.active).toBe(false);
+  });
+
+  it('start the week again when the account comes back', async () => {
+    const other = { uuid: 'other-account', customerUuid: 'c', label: '9999', hourly: true };
+    const store = AccountStore.create(directory, other, 'America/Chicago');
+    expect(store.markMissing(NOW)).toBe(false);
+    store.update(other, [], { from: '2026-07-14', today: '2026-07-15', historyDays: 60, complete: true, now: NOW });
+    expect(store.markMissing(NOW + 6 * 86400)).toBe(false);
+    expect(store.markMissing(NOW + 12 * 86400)).toBe(false);
+    expect(store.markMissing(NOW + 13 * 86400)).toBe(true);
+  });
+});

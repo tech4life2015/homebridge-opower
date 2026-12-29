@@ -8,17 +8,21 @@
   "footerDisplay": "Unofficial. Not affiliated with or endorsed by Oracle (Opower) or any utility.",
   "schema": {
     "type": "object",
+    "required": [
+      "name",
+      "utility",
+      "username",
+      "password"
+    ],
     "properties": {
       "name": {
         "title": "Name",
         "type": "string",
-        "default": "Opower",
-        "required": true
+        "default": "Opower"
       },
       "utility": {
         "title": "Utility",
         "type": "string",
-        "required": true,
         "oneOf": [
           {
             "title": "AEP Ohio (untested)",
@@ -205,14 +209,12 @@
       "username": {
         "title": "Username",
         "type": "string",
-        "description": "The username you use on your utility's website.",
-        "required": true
+        "description": "The username you use on your utility's website."
       },
       "password": {
         "title": "Password",
         "type": "string",
         "description": "Stored in your Homebridge config.json and sent only to your utility's sign-in service.",
-        "required": true,
         "x-schema-form": {
           "type": "password"
         }
