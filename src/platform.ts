@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { API, DynamicPlatformPlugin, Logging, MatterAccessory, PlatformAccessory, PlatformConfig } from 'homebridge';
 
 import { collect } from './collector.js';
+import { importEvergyHistory } from './evergyImport.js';
 import { parseConfig, type OpowerConfig } from './config.js';
 import { MatterMeters } from './meter.js';
 import { AuthError } from './opower/errors.js';
@@ -68,6 +69,11 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
     if (!this.api.matter) {
       this.log.warn('Matter is off for this bridge, so usage will not reach Apple Home\'s Energy view. ' +
         'Turn on Matter in the bridge settings to add it.');
+    }
+    if (this.config!.utility.id === 'evergy') {
+      // People switching from homebridge-evergy keep their saved usage. Runs once.
+      await importEvergyHistory(this.api.user.storagePath(), this.directory, this.log)
+        .catch((error) => this.log.warn('Could not copy the homebridge-evergy history:', (error as Error).message));
     }
     try {
       this.known = await AccountStore.loadAll(this.directory, (message) => this.log.warn(message));

@@ -44,6 +44,8 @@ For Con Edison and Orange and Rockland, add your authenticator app's secret key 
 
 Stop Homebridge, delete the `homebridge-opower` folder in your Homebridge storage folder, and start it again. This deletes saved history. Most utilities keep about three years in Opower, so the plugin can download it again.
 
+With Evergy chosen, if a `homebridge-evergy` folder is still there, the plugin copies its history again on the next start. Delete that folder too if you want to start with nothing.
+
 ## Report a problem
 
 For a utility that does not sign in or shows wrong numbers, see [Check a utility](utilities.md#check-a-utility). For anything else, open an issue with the plugin's log lines and your Homebridge and Node.js versions. The log shows only the last four digits of your account number. Never post your password or the whole `config.json`.

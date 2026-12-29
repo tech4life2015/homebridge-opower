@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.2.2
+
+- Switching from homebridge-evergy keeps your history. On the first start with Evergy chosen, the plugin copies the usage history that homebridge-evergy saved in its own folder under the Homebridge storage path, so your daily history, cost and the meter's energy total carry over, and the first update only downloads the last few days. homebridge-evergy's files are only read, never changed or removed. Its saved sign-in is not copied. The copy runs once, skips any account this plugin already has, skips any file it doesn't recognise, and the Homebridge log says what it copied.
+- Certified by Homebridge badge in the README.
+- README: switch steps for homebridge-evergy users.
+
 ## 0.2.1
 
 Fixes for the Certified by Homebridge review.

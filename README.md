@@ -8,6 +8,7 @@
 
 Your utility's electric usage in Apple Home.
 
+[![certified-by-homebridge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/homebridge-opower.json&style=flat)](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge)
 [![npm version](https://img.shields.io/npm/v/homebridge-opower)](https://www.npmjs.com/package/homebridge-opower)
 [![npm downloads](https://img.shields.io/npm/dt/homebridge-opower)](https://www.npmjs.com/package/homebridge-opower)
 [![Build](https://github.com/tech4life2015/homebridge-opower/actions/workflows/build.yml/badge.svg)](https://github.com/tech4life2015/homebridge-opower/actions/workflows/build.yml)
@@ -73,7 +74,13 @@ npm install git+https://github.com/tech4life2015/homebridge-opower.git
 
 ### Moving from homebridge-evergy
 
-Install this plugin, choose **Evergy**, and enter the same login. Then remove homebridge-evergy and its meter from Apple Home, and add this plugin's meter as below. Apple Home treats it as a new meter, so its Energy view starts again from that day. Your history stays in this plugin's settings, which download it again from Opower.
+homebridge-evergy is replaced by this plugin. To switch:
+
+1. Install this plugin, choose **Evergy**, and enter the same evergy.com username and password. Your other settings (how often to check, days of history, average power on the meter) are the same as in homebridge-evergy, so copy them across if you changed them.
+2. Uninstall homebridge-evergy and restart Homebridge.
+3. Add this plugin's meter to Apple Home as below, and put it in the rooms and automations that used the old meter. Apple Home treats it as a new meter, so its Energy view starts again from that day.
+
+On its first start with Evergy, the plugin copies the usage history that homebridge-evergy saved on this server, so your daily history and the meter's energy total carry over, and the first update only downloads the last few days. It only reads homebridge-evergy's files in its `homebridge-evergy` folder and never changes them, and it skips any account this plugin already has. The Homebridge log says what it copied. Once you've switched, you can delete the `homebridge-evergy` folder in your Homebridge storage folder.
 
 ### Sign-in codes
 
