@@ -38,7 +38,7 @@ export interface DayUsage {
   cost: number | null;
 }
 
-async function writeAtomically(path: string, content: string): Promise<void> {
+export async function writeAtomically(path: string, content: string): Promise<void> {
   const temporary = `${path}.tmp`;
   await writeFile(temporary, content, { mode: 0o600 });
   await rename(temporary, path);
