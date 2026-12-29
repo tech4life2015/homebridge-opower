@@ -8,14 +8,18 @@ import { addDays, LocalTime } from './time.js';
 const VERSION = 1;
 const MAX_BACKFILL_ATTEMPTS = 3;
 const HOUR = 3600;
+/** An account must be missing from every sign-in this long before its meter is removed. */
+export const RETIRE_AFTER = 7 * 24 * HOUR;
 
 interface StoreData {
   version: number;
   account: Account;
   /** The utility's time zone, which decides where each day starts. */
   timeZone: string;
-  /** False once the account disappears from the login. */
+  /** False once the account has been missing from the login for RETIRE_AFTER. */
   active: boolean;
+  /** When a sign-in first stopped listing the account. Missing in files from before 0.2.1. */
+  missingSince?: number | null;
   /** Rows of [start, end, kWh, cost], oldest first. */
   reads: [number, number, number, number | null][];
   /** Energy before this moment is history from before the plugin was installed. */
@@ -174,8 +178,21 @@ export class AccountStore {
     return join(this.directory, `usage-${this.id}.csv`);
   }
 
-  deactivate(): void {
+  /**
+   * A sign-in worked but did not list this account. Utilities sometimes leave an account out of
+   * one answer, so the account is only retired once it has been missing for RETIRE_AFTER.
+   * Returns true when it was retired now.
+   */
+  markMissing(now: number): boolean {
+    if (!this.data.active) {
+      return false;
+    }
+    this.data.missingSince ??= now;
+    if (now - this.data.missingSince < RETIRE_AFTER) {
+      return false;
+    }
     this.data.active = false;
+    return true;
   }
 
   /** First day the next request should cover. */
@@ -192,6 +209,7 @@ export class AccountStore {
   update(account: Account, reads: UsageRead[], options: { from: string; today: string; historyDays: number; complete: boolean; now: number }): void {
     this.data.account = account;
     this.data.active = true;
+    this.data.missingSince = null;
     for (const read of reads) {
       const known = this.byStart.get(read.start);
       // A usage-only answer must not erase a cost that was already published.

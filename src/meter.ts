@@ -5,15 +5,35 @@ import type { UsageRead } from './opower/client.js';
 import { PLATFORM_NAME, PLUGIN_NAME } from './settings.js';
 import type { AccountStore } from './store.js';
 
+/** Average power is only shown while the latest read is newer than this. Utilities publish about a day late. */
+export const POWER_SHOWN_FOR = 3 * 24 * 3600;
+
+const KINDS = ['ElectricalMeter', 'ElectricalSensor'] as const;
+type Kind = typeof KINDS[number];
+
 /** Average power over a read, never negative. */
 function averageWatts(read: UsageRead): number {
   return Math.max(0, (read.kwh * 3_600_000) / (read.end - read.start));
 }
 
-/** A Matter electricity meter, which Apple Home's Energy view understands from iOS 27. */
+export interface SyncOptions {
+  /** Epoch seconds. */
+  now: number;
+  /** False while updates are paused, so the last average is not shown as current. */
+  updating: boolean;
+}
+
+/**
+ * A Matter electricity meter, which Apple Home's Energy view understands from iOS 27.
+ *
+ * Apple Home drops a meter, with its room and automations, as soon as the bridge stops offering
+ * it. So a meter is only removed once its account is retired; until then it stays, with its last
+ * reading, even when the utility or the internet is away.
+ */
 export class MatterMeters {
   private readonly restored = new Map<string, MatterAccessory>();
-  private readonly registered = new Set<string>();
+  /** Registered this session, with the account id each one belongs to. */
+  private readonly registered = new Map<string, string>();
 
   constructor(
     private readonly api: API,
@@ -25,38 +45,44 @@ export class MatterMeters {
     this.restored.set(accessory.UUID, accessory);
   }
 
-  async sync(stores: AccountStore[]): Promise<void> {
+  private uuid(id: string, kind: Kind): string {
+    // The type is part of the identity: Apple Home drops a device that changes type.
+    return this.api.hap.uuid.generate(`${PLUGIN_NAME}:${id}:matter:${kind}`);
+  }
+
+  /** Publish every active account, and remove only the meters of retired accounts. */
+  async sync(stores: AccountStore[], options: SyncOptions): Promise<void> {
     const matter = this.api.matter;
     if (!matter) {
       return;
     }
-    const wanted = new Set<string>();
     // Homebridge before 2.5 has no whole-home meter type, only the generic sensor.
-    const kind = matter.deviceTypes.ElectricalMeter ? 'ElectricalMeter' : 'ElectricalSensor';
+    const kind: Kind = matter.deviceTypes.ElectricalMeter ? 'ElectricalMeter' : 'ElectricalSensor';
     const deviceType = matter.deviceTypes[kind];
+    const active = stores.filter((store) => store.active);
+    const retired = new Set(stores.filter((store) => !store.active).map((store) => store.id));
+    const published = new Set<string>();
 
-    for (const store of deviceType ? stores : []) {
+    for (const store of deviceType ? active : []) {
       const last = store.reads.at(-1);
       if (!last) {
         continue;
       }
-      // The type is part of the identity: Apple Home drops a device that changes type.
-      const uuid = this.api.hap.uuid.generate(`${PLUGIN_NAME}:${store.id}:matter:${kind}`);
-      wanted.add(uuid);
+      const uuid = this.uuid(store.id, kind);
+      published.add(uuid);
       // Matter counts in milliwatt-hours and milliwatts.
       const energy = {
         cumulativeEnergyImported: { energy: Math.round(store.meterKwh * 1_000_000), endTimestamp: last.end },
       };
-      const power = {
-        activePower: this.config.matterEstimatedPower ? Math.round(averageWatts(last) * 1000) : null,
-      };
+      const showPower = this.config.matterEstimatedPower && options.updating && options.now - last.end < POWER_SHOWN_FOR;
+      const power = { activePower: showPower ? Math.round(averageWatts(last) * 1000) : null };
       if (this.registered.has(uuid)) {
         await matter.updateAccessoryState(uuid, 'electricalEnergyMeasurement', energy);
         await matter.updateAccessoryState(uuid, 'electricalPowerMeasurement', power);
         continue;
       }
       const { utility } = this.config;
-      const name = stores.length > 1 ? `${utility.shortName} Meter ${store.account.label}` : `${utility.shortName} Meter`;
+      const name = active.length > 1 ? `${utility.shortName} Meter ${store.account.label}` : `${utility.shortName} Meter`;
       await matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [{
         UUID: uuid,
         displayName: name,
@@ -67,7 +93,7 @@ export class MatterMeters {
         context: {},
         clusters: { electricalEnergyMeasurement: energy, electricalPowerMeasurement: power },
       }]);
-      this.registered.add(uuid);
+      this.registered.set(uuid, store.id);
       if (this.restored.delete(uuid)) {
         // Homebridge brings a restored accessory back with its old readings.
         await matter.updateAccessoryState(uuid, 'electricalEnergyMeasurement', energy);
@@ -77,17 +103,58 @@ export class MatterMeters {
       }
     }
 
+    // Cached meters with nothing new to show: keep offering them with their last reading.
     for (const [uuid, accessory] of this.restored) {
-      if (!wanted.has(uuid)) {
+      const id = accessory.serialNumber ?? '';
+      // The same account now has a meter of the other type, which replaces this one.
+      const replaced = published.has(this.uuid(id, kind)) && uuid !== this.uuid(id, kind);
+      if (retired.has(id) || replaced) {
         await matter.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
         this.restored.delete(uuid);
+        if (retired.has(id)) {
+          this.log.info(`Removed ${accessory.displayName}: its account is no longer on this login`);
+        }
+        continue;
       }
+      await this.republish(uuid, id, accessory);
     }
-    for (const uuid of this.registered) {
-      if (!wanted.has(uuid)) {
+
+    for (const [uuid, id] of this.registered) {
+      if (retired.has(id)) {
         await matter.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [{ UUID: uuid } as MatterAccessory]);
         this.registered.delete(uuid);
+        this.log.info('Removed a meter: its account is no longer on this login');
       }
     }
+  }
+
+  /** Offer a cached meter again as Homebridge saved it, without an average power that may be old. */
+  private async republish(uuid: string, id: string, accessory: MatterAccessory): Promise<void> {
+    const matter = this.api.matter!;
+    const kind = KINDS.find((item) => this.uuid(id, item) === uuid);
+    const deviceType = kind && matter.deviceTypes[kind];
+    if (!deviceType) {
+      // Not one this Homebridge can offer. Leave it in the cache rather than delete it.
+      return;
+    }
+    const cached = (accessory.clusters?.electricalEnergyMeasurement as { cumulativeEnergyImported?: { energy?: unknown; endTimestamp?: unknown } } | undefined)
+      ?.cumulativeEnergyImported;
+    const energy = {
+      cumulativeEnergyImported: typeof cached?.energy === 'number'
+        ? { energy: cached.energy, endTimestamp: typeof cached.endTimestamp === 'number' ? cached.endTimestamp : undefined }
+        : null,
+    };
+    await matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [{
+      UUID: uuid,
+      displayName: accessory.displayName,
+      deviceType,
+      manufacturer: accessory.manufacturer,
+      model: accessory.model,
+      serialNumber: id,
+      context: accessory.context ?? {},
+      clusters: { electricalEnergyMeasurement: energy, electricalPowerMeasurement: { activePower: null } },
+    }]);
+    this.registered.set(uuid, id);
+    this.restored.delete(uuid);
   }
 }

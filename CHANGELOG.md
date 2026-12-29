@@ -2,6 +2,16 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.2.1
+
+Fixes for the Certified by Homebridge review.
+
+- The meter stays in Apple Home, with its room and automations, when the utility or the internet is away. Homebridge only offers a saved meter once the plugin hands it back, so the plugin now does that at startup, before it goes online, even with no saved usage. Before, a meter could go missing until the next successful update.
+- An account that one sign-in leaves out keeps its meter for a week before it is removed. Before, one answer without the account removed its meter at once.
+- Average power is left blank when the newest published hour is more than 3 days old, and while updates wait for a restart after a refused sign-in, so Apple Home does not show an old figure as current.
+- If the saved usage cannot be read at startup, the plugin downloads it again instead of stopping its updates.
+- The settings file lists required fields the way Homebridge's checks expect.
+
 ## 0.2.0
 
 - New logo: a house outline with a lightning bolt, in `branding/` (SVG and PNG). It replaces the Homebridge wordmark at the top of the README.

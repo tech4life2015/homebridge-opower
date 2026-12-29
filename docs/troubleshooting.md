@@ -38,7 +38,7 @@ For Con Edison and Orange and Rockland, add your authenticator app's secret key 
 - Check that the plugin's settings page says **Matter is on**. If not, select **Turn on Matter**, save, and restart Homebridge.
 - Check that you added the bridge's **Matter** code. The HomeKit code cannot carry energy readings.
 - The first reading sets the starting point. Usage shows only once your utility publishes more.
-- Check that **Show average power on the meter** is on. The watts are an average for the newest published hour, not a live reading, so they change only when your utility publishes more.
+- Check that **Show average power on the meter** is on. The watts are an average for the newest published hour, not a live reading, so they change only when your utility publishes more. They are left blank when the newest published hour is more than 3 days old, or after a refused sign-in until Homebridge restarts.
 
 ## Start over
 

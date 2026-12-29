@@ -105,7 +105,7 @@ The Energy view shows the meter as **All Home**, in watts. That is your average 
 | Authenticator secret key | `totpSecret` | | Con Edison and Orange and Rockland only, with two-step sign-in |
 | Check for new usage every (hours) | `refreshHours` | `6` | 1 to 24 |
 | Days of past usage to download | `historyDays` | `90` | 7 to 1095 |
-| Show average power on the meter | `matterEstimatedPower` | `true` | Average watts of the newest published hour, usually from yesterday |
+| Show average power on the meter | `matterEstimatedPower` | `true` | Average watts of the newest published hour, usually from yesterday. Left blank when that hour is more than 3 days old, or while updates wait for a restart after a refused sign-in |
 
 ```json
 {
@@ -128,6 +128,7 @@ The Energy view shows the meter as **All Home**, in watts. That is your average 
 - Apple Home cannot load past usage from a plugin. Its Energy view starts from the day you add the meter; older usage is in the plugin's settings.
 - Usage reaches Apple Home when your utility publishes it, so Apple Home may place it on the day it arrived.
 - For homes with solar, the meter counts energy taken from the grid. Hours with net export count as zero there, and as negative numbers in the history and CSV.
+- When the utility or your internet is down, the meter stays in Apple Home, in its room and automations, with its last reading. If a sign-in stops listing one of your accounts, its meter stays for a week, in case the account comes back, and is then removed.
 - Utilities have no public API for this. A change to a utility's website can break its sign-in until the plugin is updated.
 
 ## Privacy
@@ -136,6 +137,7 @@ Your username and password stay in your Homebridge `config.json` and go only to 
 
 ## Help
 
+- [Changelog](CHANGELOG.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Utilities](docs/utilities.md)
 - [How it works](docs/how-it-works.md)

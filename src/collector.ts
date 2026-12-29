@@ -65,7 +65,10 @@ export async function collect(
   }
   for (const store of known) {
     if (!stores.includes(store) && store.active) {
-      store.deactivate();
+      // Keep the meter, with its rooms and automations, unless the account stays gone.
+      log.info(store.markMissing(now)
+        ? `Account ending ${store.account.label} has not been listed for a week, so its meter is being removed`
+        : `Account ending ${store.account.label} was not listed this time; keeping its meter`);
       await store.save();
     }
   }
