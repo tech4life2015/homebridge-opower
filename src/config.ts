@@ -50,6 +50,8 @@ export function parseConfig(raw: PlatformConfig): OpowerConfig {
     if (field.key === 'host') {
       // People paste the whole address they sign in at.
       value = value.replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase();
+    } else if (field.key === 'accountNumber') {
+      value = value.replace(/[\s-]/g, '');
     }
     if (!value) {
       throw new Error(`Set the ${field.label.toLowerCase()} in the plugin settings.`);

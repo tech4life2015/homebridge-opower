@@ -5,6 +5,7 @@ import { evergy } from './evergy.js';
 import { eversource } from './eversource.js';
 import { exelonUtilities } from './exelon.js';
 import { opowerDirect } from './opowerDirect.js';
+import { dte, fpl, srp } from './ownSites.js';
 import { pge } from './pge.js';
 import { seattleCityLight } from './seattle.js';
 import { duquesneLight, lafayetteUtilities, pugetSoundEnergy, smeco } from './simple.js';
@@ -63,6 +64,9 @@ const OTHERS: Utility[] = [
   ...smartHubUtilities,
   ...smartMeterTexasUtilities,
   ...myMeterUtilities,
+  fpl,
+  dte,
+  srp,
 ];
 
 const ALL: Utility[] = [...OPOWER, ...OTHERS];

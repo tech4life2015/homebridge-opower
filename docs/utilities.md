@@ -137,6 +137,16 @@ Some utilities run their account site on MyMeter. Sign in with the email and pas
 | Snohomish County PUD | `snopud` | my.snopud.com | Beta, untested |
 | Wright-Hennepin Electric | `whe` | mymeter.whe.org | Beta, untested |
 
+### FPL, DTE and Salt River Project
+
+These utilities run their own usage sites, and each has its own way in.
+
+| Utility | Id | How you sign in | Status |
+| --- | --- | --- | --- |
+| Florida Power & Light (FPL) | `fpl` | Your fpl.com email or user ID and password. The history starts with the last 15 days, because FPL's site turns away clients that ask for more at once. FPL Northwest Florida, formerly Gulf Power, can't be read yet | Beta, untested |
+| DTE Energy | `dte` | No password: a Green Button share link. Sign in at dteenergy.com, open your usage history, choose to share or export your Green Button data, and create a link. It starts with `https://usagedata.dteenergy.com/link/`. Treat it like a password, and create a new one if it stops working | Beta, untested |
+| Salt River Project (SRP) | `srp` | Your srpnet.com username and password, plus the 9-digit account number from your bill | Beta, untested |
+
 ## Not supported
 
 - **City of Austin Utilities:** its Opower portal gives only bill totals, with no usage, so there is nothing for a meter to count.
@@ -152,7 +162,7 @@ You can check a login in two ways. Neither changes anything in your utility acco
 OPOWER_UTILITY=nipsco OPOWER_USERNAME='you@example.com' OPOWER_PASSWORD='your password' npx -p homebridge-opower opower-check
 ```
 
-Use your utility's id from the tables. For Con Edison, Orange and Rockland or a SmartHub co-op with two-step sign-in, also set `OPOWER_TOTP_SECRET`. For **Another co-op on SmartHub**, also set `OPOWER_HOST` to your co-op's SmartHub address. If your utility sends a code, `opower-check` asks where to send it and then for the code. Your shell may keep this command, and so your password, in its history.
+Use your utility's id from the tables. For Con Edison, Orange and Rockland or a SmartHub co-op with two-step sign-in, also set `OPOWER_TOTP_SECRET`. For **Another co-op on SmartHub**, also set `OPOWER_HOST` to your co-op's SmartHub address. For DTE, set `OPOWER_LINK` to your usage data link instead of a username and password. For Salt River Project, also set `OPOWER_ACCOUNT` to your account number. If your utility sends a code, `opower-check` asks where to send it and then for the code. Your shell may keep this command, and so your password, in its history.
 
 **In Homebridge**, install the plugin, choose your utility, save, and restart. If your utility sends codes, use **Send code** on the settings page first. For more detail in the log, turn on **Homebridge Debug Mode** in the Homebridge UI's settings and restart again.
 
