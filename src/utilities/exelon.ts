@@ -12,6 +12,9 @@ import type { MfaHandler, OpowerSession, Utility } from './types.js';
 
 type Json = Record<string, unknown>;
 
+/** Exelon's own domain, which hosts the shared sign-in of its Pepco Holdings utilities. */
+const EXELON_DOMAIN = 'exeloncorp.com';
+
 interface ExelonDetails {
   id: string;
   name: string;
@@ -364,10 +367,12 @@ function exelon(details: ExelonDetails): Utility {
       if (!start.path.endsWith('/authorize') || !start.host) {
         throw new ServiceError(`${details.shortName}'s sign-in is down or has changed`);
       }
-      // The password goes to this host next, so it has to be the utility's own or Microsoft's B2C service.
+      // The password goes to this host next, so it has to be the utility's own, Exelon's (Pepco, Delmarva
+      // and ACE share secure.exeloncorp.com), or Microsoft's B2C service.
       const site = details.loginDomain.replace(/^secure\./, '');
       const host = start.host.toLowerCase();
-      if (!(host === site || host.endsWith(`.${site}`) || host.endsWith('.b2clogin.com'))) {
+      const allowed = [site, EXELON_DOMAIN];
+      if (!(allowed.some((domain) => host === domain || host.endsWith(`.${domain}`)) || host.endsWith('.b2clogin.com'))) {
         throw new ServiceError(`${details.shortName}'s sign-in moved to an unexpected site (${host})`);
       }
       const hosts = asObject(b2c.settings.hosts);
