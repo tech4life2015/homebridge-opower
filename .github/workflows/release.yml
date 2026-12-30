@@ -1,9 +1,12 @@
 name: Release
 
-# Publishes when a merge to main changes the version in package.json.
+# Publishes when a merge changes the version in package.json.
+# main publishes stable versions (1.2.3) under npm's "latest" tag.
+# beta publishes test versions (1.2.3-beta.4) under npm's "beta" tag, so
+# only people who pick a beta get them. See CONTRIBUTING.md.
 on:
   push:
-    branches: [main]
+    branches: [main, beta]
     paths: [package.json]
 
 permissions: {}
@@ -19,6 +22,7 @@ jobs:
     outputs:
       new: ${{ steps.version.outputs.new }}
       version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.channel.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,6 +41,49 @@ jobs:
         if: steps.version.outputs.new
         with:
           node-version: 24
+      # Stops before anything is built if the version doesn't fit the branch,
+      # so a stable version can't go out from beta, a test version can't go
+      # out from main, and nothing older than the current release goes out.
+      - name: Check the version fits the branch
+        id: channel
+        if: steps.version.outputs.new
+        env:
+          BRANCH: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          case "$BRANCH" in
+            main)
+              if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                echo "::error::main publishes stable versions only, like 1.2.3. $VERSION is not one; test versions go out from the beta branch."
+                exit 1
+              fi
+              tag=latest
+              ;;
+            beta)
+              if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]; then
+                echo "::error::beta publishes test versions only, like 1.2.3-beta.1. $VERSION is not one; stable versions go out from main."
+                exit 1
+              fi
+              tag=beta
+              ;;
+            *)
+              echo "::error::Releases come from main or beta, not $BRANCH."
+              exit 1
+              ;;
+          esac
+          name=$(node -p "require('./package.json').name")
+          latest=$(npm view "$name@latest" version)
+          node -e '
+            const parse = (v) => v.split("-")[0].split(".").map(Number);
+            const [a, b] = [parse(process.argv[1]), parse(process.argv[2])];
+            const newer = a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+            if (newer <= 0) {
+              console.log(`::error::${process.argv[1]} must be newer than ${process.argv[2]}, the current release. A beta counts by the version before "-beta".`);
+              process.exit(1);
+            }
+          ' "$VERSION" "$latest"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Publishing $VERSION under the $tag tag."
       - name: Test and pack
         if: steps.version.outputs.new
         env:
@@ -66,6 +113,7 @@ jobs:
       id-token: write # npm trusted publishing
     env:
       VERSION: ${{ needs.build.outputs.version }}
+      TAG: ${{ needs.build.outputs.tag }}
     steps:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -76,9 +124,20 @@ jobs:
           name: release
           path: release
       - run: npm install -g --ignore-scripts npm@11
-      - run: npm publish --ignore-scripts "./release/homebridge-opower-$VERSION.tgz"
+      - name: Publish to npm
+        run: |
+          if [ "$TAG" != latest ] && [ "$TAG" != beta ]; then
+            echo "::error::Unexpected npm tag '$TAG'."
+            exit 1
+          fi
+          npm publish --ignore-scripts --tag "$TAG" "./release/homebridge-opower-$VERSION.tgz"
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file release/notes.md
+        run: |
+          # A beta is marked as a pre-release, so GitHub keeps showing the
+          # stable version as the latest release.
+          prerelease=()
+          if [ "$TAG" = beta ]; then prerelease=(--prerelease); fi
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file release/notes.md "${prerelease[@]}"

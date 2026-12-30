@@ -66,7 +66,22 @@ Or from a terminal:
 npm install -g homebridge-opower
 ```
 
-To try the newest code before it is released, open the terminal in the Homebridge UI and run this. It needs Git, and builds the plugin on your server:
+### Try a beta
+
+New features, such as new utilities, can go out as a beta first, with a version like `0.4.0-beta.1`. Betas never install on their own: everyone stays on the stable release unless they choose a beta.
+
+1. In the Homebridge UI, open **Plugins**, open the menu on **Opower Energy**, and choose the option to install a different version.
+2. Pick the newest version marked **beta**, install it, and restart Homebridge.
+
+Or from a terminal:
+
+```sh
+npm install -g homebridge-opower@beta
+```
+
+Each new beta is installed the same way. To go back, pick the newest version without `-beta` in the same list, or run `npm install -g homebridge-opower@latest`. Once a stable version newer than your beta comes out, Homebridge offers it as a normal update. Please [report how a beta went](https://github.com/tech4life2015/homebridge-opower/issues/new/choose), good or bad, and say which beta you used. The [releases page](https://github.com/tech4life2015/homebridge-opower/releases) lists what each beta changes.
+
+To try the newest code before even a beta, open the terminal in the Homebridge UI and run this. It needs Git, and builds the plugin on your server:
 
 ```sh
 npm install git+https://github.com/tech4life2015/homebridge-opower.git
@@ -150,7 +165,7 @@ Your username and password stay in your Homebridge `config.json` and go only to 
 - [Utilities](docs/utilities.md)
 - [How it works](docs/how-it-works.md)
 - [Check a utility and report how it went](docs/utilities.md#check-a-utility)
-- [Smoke test every utility's sign-in without a login](docs/utilities.md#smoke-test-the-sign-ins), for contributors
+- [Contributing and releases](CONTRIBUTING.md), including how betas are published
 - [Report a problem](https://github.com/tech4life2015/homebridge-opower/issues/new/choose)
 
 ## Support this plugin
