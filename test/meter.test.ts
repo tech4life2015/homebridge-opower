@@ -180,4 +180,13 @@ describe('Matter meter', () => {
     expect(matter.registerPlatformAccessories).toHaveBeenCalledTimes(2);
     expect(log.error).toHaveBeenCalledWith('Could not update the meter for account ending 1111:', 'bridge busy');
   });
+
+  it('remembers the total each cached meter last showed', () => {
+    const { api } = fakeApi();
+    const meters = new MatterMeters(api, log, config());
+    const item = store('acct-1111');
+    meters.restore(cached(item));
+    expect(meters.shownKwh(item.id)).toBe(42);
+    expect(meters.shownKwh('other')).toBeUndefined();
+  });
 });

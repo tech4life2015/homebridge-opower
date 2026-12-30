@@ -11,6 +11,12 @@ export const POWER_SHOWN_FOR = 3 * 24 * 3600;
 const KINDS = ['ElectricalMeter', 'ElectricalSensor'] as const;
 type Kind = typeof KINDS[number];
 
+/** The energy reading Homebridge saved with a cached meter. */
+function cachedEnergy(accessory: MatterAccessory): { energy?: unknown; endTimestamp?: unknown } | undefined {
+  return (accessory.clusters?.electricalEnergyMeasurement as { cumulativeEnergyImported?: { energy?: unknown; endTimestamp?: unknown } } | undefined)
+    ?.cumulativeEnergyImported;
+}
+
 /** Average power over a read, never negative. */
 function averageWatts(read: UsageRead): number {
   return Math.max(0, (read.kwh * 3_600_000) / (read.end - read.start));
@@ -42,8 +48,21 @@ export class MatterMeters {
     private readonly config?: OpowerConfig,
   ) {}
 
+  /** The energy each cached meter last showed, in kWh, by account id. */
+  private readonly shown = new Map<string, number>();
+
   restore(accessory: MatterAccessory): void {
     this.restored.set(accessory.UUID, accessory);
+    const energy = cachedEnergy(accessory)?.energy;
+    const id = accessory.serialNumber;
+    if (id && typeof energy === 'number' && Number.isFinite(energy)) {
+      this.shown.set(id, Math.max(this.shown.get(id) ?? 0, energy / 1_000_000));
+    }
+  }
+
+  /** What Apple Home was last shown for an account, so a rebuilt history can carry on from it. */
+  shownKwh(id: string): number | undefined {
+    return this.shown.get(id);
   }
 
   private uuid(id: string, kind: Kind): string {
@@ -160,8 +179,7 @@ export class MatterMeters {
       // Not one this Homebridge can offer. Leave it in the cache rather than delete it.
       return;
     }
-    const cached = (accessory.clusters?.electricalEnergyMeasurement as { cumulativeEnergyImported?: { energy?: unknown; endTimestamp?: unknown } } | undefined)
-      ?.cumulativeEnergyImported;
+    const cached = cachedEnergy(accessory);
     const energy = {
       cumulativeEnergyImported: typeof cached?.energy === 'number'
         ? { energy: cached.energy, endTimestamp: typeof cached.endTimestamp === 'number' ? cached.endTimestamp : undefined }

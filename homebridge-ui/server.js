@@ -61,7 +61,9 @@ class OpowerUiServer extends HomebridgePluginUiServer {
   }
 
   async signIn() {
-    return (await loadSignIn(join(this.homebridgeStoragePath, DATA_DIRECTORY))) ?? null;
+    const result = await loadSignIn(join(this.homebridgeStoragePath, DATA_DIRECTORY));
+    // The login fingerprint is only for the plugin itself.
+    return result ? { time: result.time, error: result.error, refused: result.refused } : null;
   }
 
   async usage() {

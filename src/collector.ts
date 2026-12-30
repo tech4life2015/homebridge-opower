@@ -19,6 +19,8 @@ export async function collect(
   log: CollectorLog,
   fetchImpl?: FetchLike,
   now = Math.floor(Date.now() / 1000),
+  /** What Apple Home was last shown for an account, in kWh, so the meter never runs backwards. */
+  shownKwh: (id: string) => number | undefined = () => undefined,
 ): Promise<AccountStore[]> {
   const { utility } = config;
   const time = new LocalTime(utility.timeZone);
@@ -50,6 +52,10 @@ export async function collect(
     const from = store.nextFetchStart(today, config.historyDays);
     const { reads, complete } = await client.getReads(account, from, today);
     store.update(account, reads, { from, today, historyDays: config.historyDays, complete, now });
+    const shown = shownKwh(store.id);
+    if (shown !== undefined && store.carryOver(shown)) {
+      log.info(`Account ending ${account.label}: the saved history was shorter than the meter's total, so the meter carries on from ${shown.toFixed(1)} kWh`);
+    }
     try {
       store.setForecast(await client.getForecast(account));
     } catch (error) {

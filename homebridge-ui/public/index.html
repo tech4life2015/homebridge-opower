@@ -299,7 +299,9 @@
     const when = new Date(time * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
     $('login-pill').textContent = refused ? '✕ Sign-in did not work' : error ? '✕ Last check failed' : '✓ Connected';
     $('login-pill').classList.toggle('bad', Boolean(error));
-    $('login-detail').textContent = error ? `${error} (${when}).${refused ? '' : ' The plugin will try again by itself.'}` : `Last checked ${when}`;
+    $('login-detail').textContent = error
+      ? `${error} (${when}).${refused ? ' Correct the login and restart Homebridge. With the same login, the plugin waits a day before trying again.' : ' The plugin will try again by itself.'}`
+      : `Last checked ${when}`;
     $('login-update').hidden = refused;
     $('login-fields').hidden = !refused;
     $('login-state').hidden = false;

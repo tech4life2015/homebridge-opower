@@ -190,6 +190,25 @@ describe('storage', () => {
     expect(messages[0]).toContain('account-abc.json');
   });
 
+  it('carries on from the total Apple Home already had when the history was lost', async () => {
+    const [fresh] = await run().result;
+    const total = fresh!.meterKwh;
+    // As if the history file had been lost: a new store, but Homebridge still has the meter at 5,000 kWh.
+    await rm(join(directory, `account-${fresh!.id}.json`));
+    const shown = (id: string) => (id === fresh!.id ? 5000 : undefined);
+    const [rebuilt] = await collect(config(), [], directory, log, fakeEvergy({ publishedUntil: PUBLISHED }).fetch, NOW, shown);
+    expect(total).toBeLessThan(5000);
+    expect(rebuilt!.meterKwh).toBe(5000);
+    // New usage adds to it.
+    const sum = (store: AccountStore) => store.reads.reduce((kwh, read) => kwh + Math.max(0, read.kwh), 0);
+    const before = sum(rebuilt!);
+    const later = PUBLISHED + 24 * 3600;
+    const [next] = await collect(config(), [rebuilt!], directory, log, fakeEvergy({ publishedUntil: later }).fetch, NOW + 24 * 3600, shown);
+    const added = sum(next!) - before;
+    expect(added).toBeGreaterThan(0);
+    expect(next!.meterKwh).toBeCloseTo(5000 + added);
+  });
+
   it('leaves no temporary files behind', async () => {
     await run().result;
     expect((await readdir(directory)).filter((file) => file.endsWith('.tmp'))).toEqual([]);
