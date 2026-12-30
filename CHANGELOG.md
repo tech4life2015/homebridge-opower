@@ -4,8 +4,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## 0.3.1
 
-- Fix, Pepco, Delmarva Power and Atlantic City Electric: their sign-in now starts on Exelon's own site, secure.exeloncorp.com, which the plugin's address check refused, so every sign-in stopped with "sign-in moved to an unexpected site". The check now accepts Exelon's domain too, and still refuses any other site. Found by the new smoke test.
-- New for contributors: `npm run smoke-logins` tries each utility's sign-in once with a made-up login and reports whether it still answers the way the plugin expects (`healthy`, `changed`, `unreachable` or `blocked`). It catches a utility that moved or changed its sign-in, without anyone's account. It can't show that usage downloads work, which needs a real account. It runs only by hand, from a terminal or the new manual **Smoke test sign-ins** workflow on GitHub, never in the tests or the Build workflow. Nothing changes in the plugin you install. See [Smoke test the sign-ins](docs/utilities.md#smoke-test-the-sign-ins).
+- Pepco, Delmarva Power and Atlantic City Electric: signing in works again. These utilities moved their sign-in to Exelon's own site, and every sign-in stopped with "sign-in moved to an unexpected site". The plugin now accepts Exelon's sign-in site, and still refuses any other.
 
 ## 0.3.0
 
