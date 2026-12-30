@@ -203,8 +203,8 @@ describe('AEP', () => {
 });
 
 /** Exelon's B2C flow, as the mobile app sees it. */
-function fakeExelon(state: { refreshAccepted: boolean; codes: string[]; verified?: boolean; settingsTenant?: string }) {
-  const b2c = 'secure2.comed.com';
+function fakeExelon(state: { refreshAccepted: boolean; codes: string[]; verified?: boolean; settingsTenant?: string; b2cHost?: string }) {
+  const b2c = state.b2cHost ?? 'secure2.comed.com';
   const tenant = '/euazurecomed.onmicrosoft.com/B2C_1A_SignIn';
   const settings = (api: string) => `<script>var SETTINGS = {"api":"${api}","csrf":"csrf1","transId":"tx1","pageViewId":"pv","hosts":{"tenant":"${state.settingsTenant ?? tenant}","policy":"B2C_1A_SignIn"}};</script>`;
   return web([
@@ -295,6 +295,18 @@ describe('codes at sign-in (Exelon)', () => {
     expect(await entry.verify('123456')).toEqual({ status: 'saved' });
     const saved = await loadLoginData(directory, 'comed', 'user@example.com');
     expect(saved.account).toEqual({ accountNumber: '7001', PremiseInfo: [{ mainAddress: { townDetail: {} } }] });
+  });
+
+  it('accepts the sign-in that Pepco, Delmarva and ACE share on secure.exeloncorp.com', async () => {
+    const fake = fakeExelon({ refreshAccepted: true, codes: [], b2cHost: 'secure.exeloncorp.com' });
+    await expect(collect(configFor('comed'), [], directory, log, fake.fetch, NOW)).rejects.toBeInstanceOf(CodeNeededError);
+    expect(fake.hostsWith('s3cret-pw')).toEqual(['secure.exeloncorp.com']);
+  });
+
+  it.each(['secure.exeloncorp.com.evil.example', 'notexeloncorp.com'])('never sends the password to a look-alike of Exelon\'s domain (%s)', async (b2cHost) => {
+    const fake = fakeExelon({ refreshAccepted: true, codes: [], b2cHost });
+    await expect(collect(configFor('comed'), [], directory, log, fake.fetch, NOW)).rejects.toThrow('unexpected site');
+    expect(fake.hostsWith('s3cret-pw')).toEqual([]);
   });
 
   it.each(['.evil.example/x', '@evil.example/x'])('never sends the password to a site that the page names (%s)', async (settingsTenant) => {

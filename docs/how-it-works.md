@@ -38,6 +38,7 @@ A meter must never run backwards, or Apple Home would record nonsense. The plugi
 | `src/collector.ts` | One full check |
 | `src/store.ts` | Saved data, daily totals, meter reading |
 | `src/evergyImport.ts` | One-time copy of homebridge-evergy's saved history for people who switch |
+| `src/smoke.ts`, `scripts/smoke-logins.mjs` | No-login smoke test of every utility's sign-in, run by hand |
 | `src/platform.ts` | Homebridge entry point and schedule |
 | `src/meter.ts` | Matter meter |
 | `homebridge-ui/` | Settings page with the utility picker and history chart |
