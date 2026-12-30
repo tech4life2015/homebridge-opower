@@ -16,7 +16,7 @@ const NOW = Date.parse('2026-07-15T15:00:00Z') / 1000;
 const PUBLISHED = central.parse('2026-07-14T00:00:00');
 const HOUR = 3600;
 const config = (extra = {}) => parseConfig({ platform: 'Opower', utility: 'evergy', username: 'user', password: 'pass', historyDays: 60, ...extra });
-const quiet = { info: () => undefined, debug: () => undefined };
+const quiet = { info: () => undefined, warn: () => undefined, debug: () => undefined };
 
 let storage: string;
 let evergy: string;

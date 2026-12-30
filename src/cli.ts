@@ -12,7 +12,7 @@ import { UTILITIES } from './utilities/index.js';
 
 const env = process.env;
 const raw = { utility: env.OPOWER_UTILITY, username: env.OPOWER_USERNAME, password: env.OPOWER_PASSWORD, totpSecret: env.OPOWER_TOTP_SECRET };
-const log = { info: console.log, debug: console.log };
+const log = { info: console.log, warn: console.warn, debug: console.log };
 
 async function withCode(error: CodeNeededError): Promise<CheckedAccount[]> {
   if (!process.stdin.isTTY) {

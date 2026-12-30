@@ -3,7 +3,7 @@ import type { PlatformConfig } from 'homebridge';
 import { parseConfig } from './config.js';
 import { AuthError, MfaRequired } from './opower/errors.js';
 import { HttpSession, type FetchLike } from './opower/http.js';
-import { loadLoginData, saveLoginData } from './store.js';
+import { loadLoginData, saveLoginData, saveSignIn } from './store.js';
 import type { MfaHandler } from './utilities/index.js';
 
 export type CodeStep =
@@ -46,6 +46,8 @@ export class CodeEntry {
     if (JSON.stringify(loginData) !== before) {
       await saveLoginData(this.directory, config.utility.id, config.username, loginData);
     }
+    // The login works, so the plugin may sign in again at its next start even if it was refused before.
+    await saveSignIn(this.directory, null).catch(() => undefined);
     return { status: 'signed-in' };
   }
 

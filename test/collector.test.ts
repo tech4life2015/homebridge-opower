@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -18,7 +18,7 @@ const parseTimestamp = (value: string) => central.parse(value);
 
 const NOW = Date.parse('2026-07-15T15:00:00Z') / 1000;
 const PUBLISHED = parseTimestamp('2026-07-14T00:00:00'); // Everything through July 13, local time.
-const log = { info: () => undefined, debug: () => undefined };
+const log = { info: () => undefined, warn: () => undefined, debug: () => undefined };
 const config = (extra = {}) => parseConfig({ platform: 'Opower', utility: 'evergy', username: 'user', password: 'pass', historyDays: 60, ...extra });
 
 let directory: string;
@@ -188,6 +188,38 @@ describe('storage', () => {
     const messages: string[] = [];
     expect(await AccountStore.loadAll(directory, (message) => messages.push(message))).toHaveLength(1);
     expect(messages[0]).toContain('account-abc.json');
+  });
+
+  it('carries on from the total Apple Home already had when the history was lost', async () => {
+    const [fresh] = await run().result;
+    const total = fresh!.meterKwh;
+    // As if the history file had been lost: a new store, but Homebridge still has the meter at 5,000 kWh.
+    await rm(join(directory, `account-${fresh!.id}.json`));
+    const shown = (id: string) => (id === fresh!.id ? 5000 : undefined);
+    const [rebuilt] = await collect(config(), [], directory, log, fakeEvergy({ publishedUntil: PUBLISHED }).fetch, NOW, shown);
+    expect(total).toBeLessThan(5000);
+    expect(rebuilt!.meterKwh).toBe(5000);
+    // New usage adds to it.
+    const sum = (store: AccountStore) => store.reads.reduce((kwh, read) => kwh + Math.max(0, read.kwh), 0);
+    const before = sum(rebuilt!);
+    const later = PUBLISHED + 24 * 3600;
+    const [next] = await collect(config(), [rebuilt!], directory, log, fakeEvergy({ publishedUntil: later }).fetch, NOW + 24 * 3600, shown);
+    const added = sum(next!) - before;
+    expect(added).toBeGreaterThan(0);
+    expect(next!.meterKwh).toBeCloseTo(5000 + added);
+  });
+
+  it('leaves no temporary files behind', async () => {
+    await run().result;
+    expect((await readdir(directory)).filter((file) => file.endsWith('.tmp'))).toEqual([]);
+  });
+
+  it('changes nothing on disk when the settings page reads the history', async () => {
+    await writeFile(join(directory, 'account-abc.json'), '{broken');
+    const messages: string[] = [];
+    expect(await AccountStore.loadAll(directory, (message) => messages.push(message), { readOnly: true })).toHaveLength(0);
+    expect(messages[0]).toContain('account-abc.json');
+    expect(await readdir(directory)).toEqual(['account-abc.json']);
   });
 });
 

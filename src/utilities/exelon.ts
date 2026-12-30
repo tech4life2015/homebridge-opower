@@ -215,6 +215,20 @@ class B2c {
   }
 }
 
+/**
+ * Only what a later sign-in needs: the number that asks for an Opower token, and what picks the
+ * Opower subdomain. The full record also holds the service address, which stays out of the file.
+ */
+function savedAccount(account: Json): Json {
+  const premise = asObject((Array.isArray(account.PremiseInfo) ? account.PremiseInfo : [])[0]);
+  const state = asObject(asObject(premise.mainAddress).townDetail).stateOrProvince;
+  return {
+    accountNumber: account.accountNumber,
+    isResidential: account.isResidential,
+    PremiseInfo: [{ mainAddress: { townDetail: { stateOrProvince: state } } }],
+  };
+}
+
 function codeHandler(b2c: B2c, fields: Json, details: ExelonDetails): MfaHandler {
   const targets: Record<string, string> = {};
   let choice = 'Unknown';
@@ -275,7 +289,7 @@ function codeHandler(b2c: B2c, fields: Json, details: ExelonDetails): MfaHandler
         throw new AuthError(`${details.shortName} did not finish the sign-in after the code`);
       }
       const account = await b2c.defaultAccount();
-      return { token: b2c.refreshToken, account, base_url: b2c.base };
+      return { token: b2c.refreshToken, account: savedAccount(account), base_url: b2c.base };
     },
   };
 }
@@ -358,6 +372,10 @@ function exelon(details: ExelonDetails): Utility {
       }
       const hosts = asObject(b2c.settings.hosts);
       b2c.base = `${start.host}${String(hosts.tenant ?? '')}`.replace(String(hosts.policy ?? ''), 'B2C_1A_SignIn_Mobile');
+      // The tenant path comes from the page, so check where the password will really go once it is added.
+      if (URL.parse(`https://${b2c.base}/`)?.host.toLowerCase() !== host) {
+        throw new ServiceError(`${details.shortName}'s sign-in moved to an unexpected site`);
+      }
       await b2c.loadMobile(`${start.host}${start.path}`);
       await b2c.post('', { request_type: 'RESPONSE', signInName: username, password }, 'sign-in');
       const confirmed = await b2c.get('confirmed');

@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
+import { mkdir, open, readdir, readFile, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { Account, BillForecast, UsageRead } from './opower/client.js';
@@ -26,6 +26,8 @@ interface StoreData {
   counterStart: number | null;
   /** Highest total ever reported: a meter must never run backwards. */
   countedKwh: number;
+  /** Energy counted before these reads, such as a total Apple Home already had when the history was lost. */
+  counterOffset?: number;
   backfillDays: number;
   backfillAttempts: number;
   lastSuccess: number;
@@ -38,10 +40,26 @@ export interface DayUsage {
   cost: number | null;
 }
 
+/**
+ * Replace a file in one step. The temporary name is unique, because the settings page runs in its
+ * own process and can write the same file, and the data reaches the disk before the rename, so a
+ * power cut cannot leave an empty file in place of the history.
+ */
 export async function writeAtomically(path: string, content: string): Promise<void> {
-  const temporary = `${path}.tmp`;
-  await writeFile(temporary, content, { mode: 0o600 });
-  await rename(temporary, path);
+  const temporary = `${path}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
+  try {
+    const file = await open(temporary, 'wx', 0o600);
+    try {
+      await file.writeFile(content);
+      await file.sync();
+    } finally {
+      await file.close();
+    }
+    await rename(temporary, path);
+  } catch (error) {
+    await rm(temporary, { force: true }).catch(() => undefined);
+    throw error;
+  }
 }
 
 /** How the latest try to reach the utility went, for the settings page. */
@@ -51,13 +69,39 @@ export interface SignInResult {
   error: string | null;
   /** True when the login itself was refused, not just a failed connection. */
   refused: boolean;
+  /** For a refused login: a salted fingerprint of what was tried, so a restart can tell whether anything changed. */
+  login?: { salt: string; hash: string };
 }
 
 const SIGN_IN_FILE = 'sign-in.json';
 
-export async function saveSignIn(directory: string, error: string | null, refused = false): Promise<void> {
+/** What a sign-in is made of: the login in the settings and what a code entry saved. */
+export interface LoginParts {
+  utility: string;
+  username: string;
+  password: string;
+  totpSecret?: string;
+  loginData: Record<string, unknown>;
+}
+
+function fingerprint(parts: LoginParts, salt: string): string {
+  const { utility, username, password, totpSecret, loginData } = parts;
+  return createHmac('sha256', salt).update(JSON.stringify([utility, username, password, totpSecret ?? '', loginData])).digest('hex');
+}
+
+export async function saveSignIn(directory: string, error: string | null, refused = false, login?: LoginParts): Promise<void> {
   const result: SignInResult = { time: Math.floor(Date.now() / 1000), error, refused };
+  if (refused && login) {
+    const salt = randomBytes(16).toString('hex');
+    result.login = { salt, hash: fingerprint(login, salt) };
+  }
+  await mkdir(directory, { recursive: true, mode: 0o700 });
   await writeAtomically(join(directory, SIGN_IN_FILE), JSON.stringify(result));
+}
+
+/** True when this login is the one that was last refused. */
+export function sameRefusedLogin(result: SignInResult, login: LoginParts): boolean {
+  return result.refused && Boolean(result.login) && fingerprint(login, result.login!.salt) === result.login!.hash;
 }
 
 /** Undefined before the first try. */
@@ -117,11 +161,22 @@ export class AccountStore {
     });
   }
 
-  /** Load every saved account. Unreadable files are set aside, not deleted. */
-  static async loadAll(directory: string, onError: (message: string) => void): Promise<AccountStore[]> {
+  /**
+   * Load every saved account. Unreadable files are set aside, not deleted. With readOnly, as for the
+   * settings page, nothing on disk changes: unreadable files are only reported.
+   */
+  static async loadAll(directory: string, onError: (message: string) => void, options: { readOnly?: boolean } = {}): Promise<AccountStore[]> {
+    if (options.readOnly) {
+      const files = await readdir(directory).catch(() => [] as string[]);
+      return AccountStore.loadFiles(directory, files, onError, true);
+    }
     await mkdir(directory, { recursive: true, mode: 0o700 });
+    return AccountStore.loadFiles(directory, await readdir(directory), onError, false);
+  }
+
+  private static async loadFiles(directory: string, files: string[], onError: (message: string) => void, readOnly: boolean): Promise<AccountStore[]> {
     const stores: AccountStore[] = [];
-    for (const file of await readdir(directory)) {
+    for (const file of files) {
       if (!/^account-[0-9a-f]+\.json$/.test(file)) {
         continue;
       }
@@ -133,6 +188,10 @@ export class AccountStore {
         }
         stores.push(new AccountStore(directory, data));
       } catch (error) {
+        if (readOnly) {
+          onError(`Could not read history file ${file}: ${(error as Error).message}`);
+          continue;
+        }
         onError(`Setting aside unreadable history file ${file}: ${(error as Error).message}`);
         await rename(path, `${path}.unreadable`).catch(() => undefined);
       }
@@ -230,14 +289,32 @@ export class AccountStore {
     const first = this.sorted[0];
     if (first) {
       this.data.counterStart ??= first.start;
-      let total = 0;
-      for (const read of this.sorted) {
-        if (read.start >= this.data.counterStart) {
-          total += Math.max(0, read.kwh);
-        }
-      }
-      this.data.countedKwh = Math.max(this.data.countedKwh, total);
+      this.data.countedKwh = Math.max(this.data.countedKwh, (this.data.counterOffset ?? 0) + this.readsTotal());
     }
+  }
+
+  /**
+   * The meter already showed this total, for example before a history file was lost. Keep counting
+   * from it, so the meter never runs backwards and new usage still adds to it.
+   */
+  carryOver(kwh: number): boolean {
+    if (!Number.isFinite(kwh) || kwh <= this.data.countedKwh) {
+      return false;
+    }
+    this.data.counterOffset = kwh - this.readsTotal();
+    this.data.countedKwh = kwh;
+    return true;
+  }
+
+  /** Energy in the saved reads since the counter started. */
+  private readsTotal(): number {
+    let total = 0;
+    for (const read of this.sorted) {
+      if (this.data.counterStart !== null && read.start >= this.data.counterStart) {
+        total += Math.max(0, read.kwh);
+      }
+    }
+    return total;
   }
 
   setForecast(forecast: BillForecast | undefined): void {

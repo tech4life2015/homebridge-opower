@@ -16,7 +16,7 @@ export interface CheckedAccount {
   forecast: BillForecast | null;
 }
 
-const silent: CollectorLog = { info: () => undefined, debug: () => undefined };
+const silent: CollectorLog = { info: () => undefined, warn: () => undefined, debug: () => undefined };
 
 /** Sign in and download one week of usage without keeping anything. Throws if the login does not work. */
 export async function checkLogin(

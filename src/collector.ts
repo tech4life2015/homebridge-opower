@@ -7,6 +7,7 @@ import { LocalTime } from './time.js';
 
 export interface CollectorLog {
   info(message: string): void;
+  warn(message: string): void;
   debug(message: string): void;
 }
 
@@ -18,6 +19,8 @@ export async function collect(
   log: CollectorLog,
   fetchImpl?: FetchLike,
   now = Math.floor(Date.now() / 1000),
+  /** What Apple Home was last shown for an account, in kWh, so the meter never runs backwards. */
+  shownKwh: (id: string) => number | undefined = () => undefined,
 ): Promise<AccountStore[]> {
   const { utility } = config;
   const time = new LocalTime(utility.timeZone);
@@ -36,7 +39,7 @@ export async function collect(
   // A utility can refresh what it saved, such as a trusted-device cookie.
   if (JSON.stringify(loginData) !== before) {
     await saveLoginData(directory, utility.id, config.username, loginData)
-      .catch((error) => log.debug(`Could not save sign-in data: ${(error as Error).message}`));
+      .catch((error) => log.warn(`Could not save the sign-in data, so the next sign-in may ask for a code again: ${(error as Error).message}`));
   }
   const client = new OpowerClient(http, session, time);
   const accounts = await client.getAccounts();
@@ -49,6 +52,10 @@ export async function collect(
     const from = store.nextFetchStart(today, config.historyDays);
     const { reads, complete } = await client.getReads(account, from, today);
     store.update(account, reads, { from, today, historyDays: config.historyDays, complete, now });
+    const shown = shownKwh(store.id);
+    if (shown !== undefined && store.carryOver(shown)) {
+      log.info(`Account ending ${account.label}: the saved history was shorter than the meter's total, so the meter carries on from ${shown.toFixed(1)} kWh`);
+    }
     try {
       store.setForecast(await client.getForecast(account));
     } catch (error) {
@@ -65,6 +72,11 @@ export async function collect(
   }
   for (const store of known) {
     if (!stores.includes(store) && store.active) {
+      if (client.partial) {
+        // Some accounts could not be opened, so a missing one may just have failed this time.
+        log.info(`Account ending ${store.account.label} could not be read this time; keeping its meter`);
+        continue;
+      }
       // Keep the meter, with its rooms and automations, unless the account stays gone.
       log.info(store.markMissing(now)
         ? `Account ending ${store.account.label} has not been listed for a week, so its meter is being removed`

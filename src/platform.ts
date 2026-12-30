@@ -8,13 +8,15 @@ import { parseConfig, type OpowerConfig } from './config.js';
 import { MatterMeters } from './meter.js';
 import { AuthError } from './opower/errors.js';
 import { DATA_DIRECTORY, PLATFORM_NAME, PLUGIN_NAME, UNTESTED_REPORTS } from './settings.js';
-import { AccountStore, loadSignIn, saveSignIn } from './store.js';
+import { AccountStore, loadLoginData, loadSignIn, sameRefusedLogin, saveSignIn, type LoginParts } from './store.js';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const FIRST_RETRY = 15 * MINUTE;
 /** A restart does not need a new sign-in when the data is this fresh. */
 const FRESH = HOUR;
+/** A login that was refused is tried again by a restart only once it has changed, or after this long. */
+const REFUSED_RETRY = 24 * HOUR;
 
 export class OpowerPlatform implements DynamicPlatformPlugin {
   private readonly config?: OpowerConfig;
@@ -34,6 +36,12 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
       this.config = parseConfig(rawConfig);
     } catch (error) {
       log.error((error as Error).message);
+      // Keep offering the meters Apple Home already has, so a typo in the settings does not cost
+      // their rooms and automations. Nothing updates until the settings are fixed.
+      this.matter = new MatterMeters(api, log);
+      api.on('didFinishLaunching', () => {
+        void this.publish();
+      });
       return;
     }
     this.matter = new MatterMeters(api, log, this.config);
@@ -84,9 +92,29 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
     // Offer the meters at once, before any network: Apple Home drops one the bridge leaves out.
     await this.publish();
     const age = active.length > 0 ? Date.now() - Math.min(...active.map((store) => store.lastSuccess)) * 1000 : Infinity;
-    // After a refused login, a restart usually means the login was just corrected.
-    const refused = (await loadSignIn(this.directory).catch(() => undefined))?.refused === true;
-    this.schedule(!refused && age >= 0 && age < FRESH ? FRESH - age : 0);
+    const last = await loadSignIn(this.directory).catch(() => undefined);
+    if (last?.refused) {
+      // After a refused login, a restart usually means the login was just corrected. If nothing
+      // changed, trying the same login on every restart could lock the utility account.
+      const since = Date.now() - last.time * 1000;
+      if (since >= 0 && since < REFUSED_RETRY && sameRefusedLogin(last, await this.loginParts())) {
+        this.paused = true;
+        await this.publish();
+        this.log.error(`${last.error ?? 'The last sign-in was refused'}. The login has not changed since, so updates stay paused. ` +
+          'Correct the login in the plugin settings, or enter a sign-in code there, and restart Homebridge. ' +
+          `With the same login, a restart tries again ${Math.ceil((REFUSED_RETRY - since) / HOUR)} hours from now.`);
+        return;
+      }
+      this.schedule(0);
+      return;
+    }
+    this.schedule(age >= 0 && age < FRESH ? FRESH - age : 0);
+  }
+
+  /** What the next sign-in will use, to tell whether a refused login has changed. */
+  private async loginParts(): Promise<LoginParts> {
+    const { utility, username, password, totpSecret } = this.config!;
+    return { utility: utility.id, username, password, totpSecret, loginData: await loadLoginData(this.directory, utility.id, username) };
   }
 
   private schedule(delay: number): void {
@@ -97,8 +125,9 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
 
   private async poll(): Promise<void> {
     const interval = this.config!.refreshHours * HOUR;
+    const login = await this.loginParts();
     try {
-      const stores = await collect(this.config!, this.known, this.directory, this.log);
+      const stores = await collect(this.config!, this.known, this.directory, this.log, undefined, undefined, (id) => this.matter!.shownKwh(id));
       this.known = [...stores, ...this.known.filter((store) => !stores.includes(store))];
       this.failures = 0;
       if (stores.length === 0) {
@@ -107,7 +136,7 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
       this.schedule(interval);
       await this.recordSignIn();
     } catch (error) {
-      await this.recordSignIn(error as Error);
+      await this.recordSignIn(error as Error, login);
       if (error instanceof AuthError) {
         // Repeating a bad sign-in could lock the account, so wait for a restart.
         this.paused = true;
@@ -122,9 +151,9 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
     await this.publish();
   }
 
-  private async recordSignIn(error?: Error): Promise<void> {
-    await saveSignIn(this.directory, error?.message ?? null, error instanceof AuthError)
-      .catch((reason) => this.log.debug('Could not save the sign-in result:', (reason as Error).message));
+  private async recordSignIn(error?: Error, login?: LoginParts): Promise<void> {
+    await saveSignIn(this.directory, error?.message ?? null, error instanceof AuthError, login)
+      .catch((reason) => this.log.warn('Could not save the sign-in result for the settings page:', (reason as Error).message));
   }
 
   private async publish(): Promise<void> {
