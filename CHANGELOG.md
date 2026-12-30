@@ -2,8 +2,9 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.3.2
 
+- Puget Sound Energy: sign-in no longer stops at PSE's error page. PSE's site turned the plugin away before it could send your login. The plugin now asks for PSE's pages the way a web browser does. PSE is still marked untested until a PSE customer confirms usage shows up, so please report how it goes.
 - You can now try new features early. Beta versions, like `0.4.0-beta.1`, can be picked from the plugin's version list in the Homebridge UI, or installed with `npm install -g homebridge-opower@beta`. Betas never install on their own, so everyone else stays on the stable release, and you can switch back the same way. See [Try a beta](README.md#try-a-beta).
 
 ## 0.3.1
