@@ -9,13 +9,14 @@ import { collect } from '../src/collector.js';
 import { parseConfig } from '../src/config.js';
 import { AuthError, CodeNeededError } from '../src/opower/errors.js';
 import type { FetchLike } from '../src/opower/http.js';
-import { loadLoginData } from '../src/store.js';
+import { AccountStore, loadLoginData } from '../src/store.js';
 import { LocalTime } from '../src/time.js';
 import { aepForTest } from '../src/utilities/aep.js';
 import { findUtility } from '../src/utilities/index.js';
 import { totp } from '../src/utilities/totp.js';
+import type { Utility } from '../src/utilities/types.js';
 
-const log = { info: () => undefined, debug: () => undefined };
+const log = { info: () => undefined, warn: () => undefined, debug: () => undefined };
 const NOW = Date.parse('2026-07-15T15:00:00Z') / 1000;
 
 let directory: string;
@@ -202,10 +203,10 @@ describe('AEP', () => {
 });
 
 /** Exelon's B2C flow, as the mobile app sees it. */
-function fakeExelon(state: { refreshAccepted: boolean; codes: string[]; verified?: boolean }) {
+function fakeExelon(state: { refreshAccepted: boolean; codes: string[]; verified?: boolean; settingsTenant?: string }) {
   const b2c = 'secure2.comed.com';
   const tenant = '/euazurecomed.onmicrosoft.com/B2C_1A_SignIn';
-  const settings = (api: string) => `<script>var SETTINGS = {"api":"${api}","csrf":"csrf1","transId":"tx1","pageViewId":"pv","hosts":{"tenant":"${tenant}","policy":"B2C_1A_SignIn"}};</script>`;
+  const settings = (api: string) => `<script>var SETTINGS = {"api":"${api}","csrf":"csrf1","transId":"tx1","pageViewId":"pv","hosts":{"tenant":"${state.settingsTenant ?? tenant}","policy":"B2C_1A_SignIn"}};</script>`;
   return web([
     (url) => (url.href === 'https://secure.comed.com/Pages/Login.aspx?/login'
       ? new Response('', { status: 302, headers: { location: `https://${b2c}${tenant}/oauth2/v2.0/authorize?x=1` } }) : undefined),
@@ -284,6 +285,36 @@ describe('codes at sign-in (Exelon)', () => {
 
     state.refreshAccepted = false;
     await expect(collect(config, [], directory, log, fake.fetch, NOW)).rejects.toThrow('wants a sign-in code');
+  });
+
+  it('saves only the account number and state, not the service address', async () => {
+    const fake = fakeExelon({ refreshAccepted: true, codes: [] });
+    const entry = new CodeEntry(directory, fake.fetch);
+    await entry.start({ utility: 'comed', username: 'user@example.com', password: 's3cret-pw' });
+    await entry.send('Email');
+    expect(await entry.verify('123456')).toEqual({ status: 'saved' });
+    const saved = await loadLoginData(directory, 'comed', 'user@example.com');
+    expect(saved.account).toEqual({ accountNumber: '7001', PremiseInfo: [{ mainAddress: { townDetail: {} } }] });
+  });
+
+  it.each(['.evil.example/x', '@evil.example/x'])('never sends the password to a site that the page names (%s)', async (settingsTenant) => {
+    const fake = fakeExelon({ refreshAccepted: true, codes: [], settingsTenant });
+    await expect(collect(configFor('comed'), [], directory, log, fake.fetch, NOW)).rejects.toThrow('unexpected site');
+    expect(fake.hostsWith('s3cret-pw')).toEqual([]);
+  });
+});
+
+describe('PG&E sign-in errors', () => {
+  it('names only the site of an unexpected sign-in address, never its session details', async () => {
+    const fake = web([
+      (url) => (url.href === 'https://myaccount.pge.com/myaccount/s/sfsites/aura?aura.ApexAction.execute=1'
+        ? json({ actions: [{ state: 'SUCCESS', returnValue: { returnValue: { retMessage: 'https://pge.my.site.com/secur/frontdoor.jsp?sid=SESSION123' } } }] })
+        : undefined),
+    ]);
+    const error = await collect(configFor('pge'), [], directory, log, fake.fetch, NOW).catch((reason: unknown) => reason as Error);
+    expect(error).toBeInstanceOf(AuthError);
+    expect(error.message).toContain('pge.my.site.com');
+    expect(error.message).not.toContain('SESSION123');
   });
 });
 
@@ -370,6 +401,47 @@ describe('every utility', () => {
       expect(utility, id).toBeDefined();
       expect(utility!.tested).toBe(false);
     }
+  });
+});
+
+describe('page reading', () => {
+  it('reads a number that is not a character as the replacement character', async () => {
+    const { decodeEntities } = await import('../src/utilities/html.js');
+    expect(decodeEntities('a&#99999999;b&#x110000;c&#65;')).toBe('a\uFFFDb\uFFFDcA');
+  });
+});
+
+describe('logins with a token per account', () => {
+  const utility = (tokens: (string | null)[]): Utility => ({
+    id: 'evergy', name: 'Test', shortName: 'Test', website: 'example.com', timeZone: 'America/New_York', tested: true, passwordNote: '',
+    login: async () => ({
+      subdomain: 'test', utilityCode: 'test', token: null,
+      accountTokens: async function* () {
+        yield* tokens;
+      },
+    }),
+  });
+  const customers = (body: unknown): Handler => (url) => (url.host === 'test.opower.com' && url.pathname.endsWith('/customers') ? json(body) : undefined);
+
+  it('keeps the meter of an account that could not be opened this time', async () => {
+    const fake = web([opower('test.opower.com', (headers) => headers.get('authorization') === 'Bearer tok-a')]);
+    const other = AccountStore.create(directory, { uuid: 'acct-b', customerUuid: 'cust-b', label: '9999', hourly: true }, 'America/New_York');
+    const config = { ...configFor('evergy'), utility: utility(['tok-a', null]) };
+    // Already missing for far longer than the week after which an account is retired.
+    other.markMissing(NOW - 30 * 86400);
+    await collect(config, [other], directory, log, fake.fetch, NOW);
+    expect(other.active).toBe(true);
+    // Once every account opens again, a missing one counts as missing.
+    await collect({ ...config, utility: utility(['tok-a']) }, [other], directory, log, fake.fetch, NOW);
+    expect(other.active).toBe(false);
+  });
+
+  it('treats a reply with no account list as a failure, not as every account leaving', async () => {
+    const fake = web([customers({ error: 'maintenance' })]);
+    const known = AccountStore.create(directory, { uuid: 'acct', customerUuid: 'cust-1', label: '4444', hourly: true }, 'America/New_York');
+    const config = { ...configFor('evergy'), utility: { ...utility([]), login: async () => ({ subdomain: 'test', utilityCode: 'test', token: 't' }) } };
+    await expect(collect(config, [known], directory, log, fake.fetch, NOW)).rejects.toThrow('no account list');
+    expect(known.active).toBe(true);
   });
 });
 

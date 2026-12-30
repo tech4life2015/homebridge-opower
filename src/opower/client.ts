@@ -116,6 +116,8 @@ export class OpowerClient {
   /** The full account number, only for matching GraphQL service agreements. Never saved. */
   private readonly accountNumbers = new Map<string, string>();
   private dssAccountId?: string;
+  /** True when some of the login's accounts could not be opened this time, so the list may be short. */
+  partial = false;
 
   constructor(
     private readonly http: HttpSession,
@@ -180,6 +182,7 @@ export class OpowerClient {
       if (customers.length === 0 && failed > 0) {
         throw new ServiceError('Could not open any of this login\'s accounts at Opower');
       }
+      this.partial = failed > 0;
       if (this.customerTokens.size > 0) {
         return customers;
       }
@@ -208,6 +211,10 @@ export class OpowerClient {
       return this.getDssServices();
     }
     const data = await this.http.json(this.customersUrl(), { headers: this.headers() });
+    if (!Array.isArray(data.customers)) {
+      // An empty list would read as every account having left the login.
+      throw new ServiceError('Opower returned no account list');
+    }
     return asList(data.customers);
   }
 

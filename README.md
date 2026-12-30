@@ -140,7 +140,7 @@ The Energy view shows the meter as **All Home**, in watts. That is your average 
 
 ## Privacy
 
-Your username and password stay in your Homebridge `config.json` and go only to your utility's sign-in service. What a utility returns after a sign-in code, so the next sign-in can skip it, is kept in the plugin's folder, readable only by Homebridge. Usage goes from Opower to your Homebridge server. The plugin sends nothing anywhere else.
+Your username and password stay in your Homebridge `config.json` and go only to your utility's sign-in service. What a utility returns after a sign-in code, so the next sign-in can skip it, is kept in the plugin's folder, readable only by Homebridge. Before the password is sent, the plugin checks that the address belongs to your utility or its sign-in service, and error messages leave out account numbers and session details. Usage goes from Opower to your Homebridge server. The plugin sends nothing anywhere else.
 
 ## Help
 

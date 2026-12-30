@@ -34,6 +34,12 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
       this.config = parseConfig(rawConfig);
     } catch (error) {
       log.error((error as Error).message);
+      // Keep offering the meters Apple Home already has, so a typo in the settings does not cost
+      // their rooms and automations. Nothing updates until the settings are fixed.
+      this.matter = new MatterMeters(api, log);
+      api.on('didFinishLaunching', () => {
+        void this.publish();
+      });
       return;
     }
     this.matter = new MatterMeters(api, log, this.config);
@@ -124,7 +130,7 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
 
   private async recordSignIn(error?: Error): Promise<void> {
     await saveSignIn(this.directory, error?.message ?? null, error instanceof AuthError)
-      .catch((reason) => this.log.debug('Could not save the sign-in result:', (reason as Error).message));
+      .catch((reason) => this.log.warn('Could not save the sign-in result for the settings page:', (reason as Error).message));
   }
 
   private async publish(): Promise<void> {

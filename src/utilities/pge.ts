@@ -137,7 +137,9 @@ export const pge: Utility = {
     }
     const next = URL.parse(message);
     if (next?.protocol !== 'https:' || !next.hostname.endsWith('.pge.com')) {
-      throw new AuthError(`PG&E did not accept this login${message ? `: ${message}` : ''}`);
+      // An address can carry session details, so only its site goes into the log and the settings page.
+      const detail = next?.hostname ? ` (it sent the sign-in to ${next.hostname})` : message ? `: ${message}` : '';
+      throw new AuthError(`PG&E did not accept this login${detail}`);
     }
     await (await http.request(next.href)).body?.cancel();
     await (await http.request(`${SITE}/myaccount/s/`)).body?.cancel();

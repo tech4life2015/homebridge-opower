@@ -8,10 +8,15 @@ export interface Form {
   hasPassword: boolean;
 }
 
+/** A character for a numeric entity, or the replacement character when the number is not one. */
+function codePoint(value: number): string {
+  return Number.isInteger(value) && value >= 0 && value <= 0x10ffff ? String.fromCodePoint(value) : '\uFFFD';
+}
+
 export function decodeEntities(value: string): string {
   return value
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, decimal: string) => String.fromCodePoint(Number(decimal)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => codePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, decimal: string) => codePoint(Number(decimal)))
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, '\'')
     .replace(/&lt;/g, '<')

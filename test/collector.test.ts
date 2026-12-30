@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -18,7 +18,7 @@ const parseTimestamp = (value: string) => central.parse(value);
 
 const NOW = Date.parse('2026-07-15T15:00:00Z') / 1000;
 const PUBLISHED = parseTimestamp('2026-07-14T00:00:00'); // Everything through July 13, local time.
-const log = { info: () => undefined, debug: () => undefined };
+const log = { info: () => undefined, warn: () => undefined, debug: () => undefined };
 const config = (extra = {}) => parseConfig({ platform: 'Opower', utility: 'evergy', username: 'user', password: 'pass', historyDays: 60, ...extra });
 
 let directory: string;
@@ -188,6 +188,19 @@ describe('storage', () => {
     const messages: string[] = [];
     expect(await AccountStore.loadAll(directory, (message) => messages.push(message))).toHaveLength(1);
     expect(messages[0]).toContain('account-abc.json');
+  });
+
+  it('leaves no temporary files behind', async () => {
+    await run().result;
+    expect((await readdir(directory)).filter((file) => file.endsWith('.tmp'))).toEqual([]);
+  });
+
+  it('changes nothing on disk when the settings page reads the history', async () => {
+    await writeFile(join(directory, 'account-abc.json'), '{broken');
+    const messages: string[] = [];
+    expect(await AccountStore.loadAll(directory, (message) => messages.push(message), { readOnly: true })).toHaveLength(0);
+    expect(messages[0]).toContain('account-abc.json');
+    expect(await readdir(directory)).toEqual(['account-abc.json']);
   });
 });
 

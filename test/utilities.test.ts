@@ -11,7 +11,7 @@ import type { FetchLike } from '../src/opower/http.js';
 import { LocalTime } from '../src/time.js';
 import { findUtility, UTILITIES } from '../src/utilities/index.js';
 
-const log = { info: () => undefined, debug: () => undefined };
+const log = { info: () => undefined, warn: () => undefined, debug: () => undefined };
 const NOW = Date.parse('2026-07-15T15:00:00Z') / 1000;
 
 let directory: string;

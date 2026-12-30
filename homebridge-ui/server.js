@@ -66,7 +66,7 @@ class OpowerUiServer extends HomebridgePluginUiServer {
 
   async usage() {
     const directory = join(this.homebridgeStoragePath, DATA_DIRECTORY);
-    const stores = await AccountStore.loadAll(directory, (message) => console.warn(message));
+    const stores = await AccountStore.loadAll(directory, (message) => console.warn(message), { readOnly: true });
     return stores.filter((store) => store.active).map((store) => ({
       label: store.account.label,
       updated: store.lastSuccess,

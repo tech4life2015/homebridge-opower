@@ -153,4 +153,31 @@ describe('Matter meter', () => {
     const [, , [accessory]] = matter.registerPlatformAccessories.mock.calls[0] as unknown as [string, string, MatterAccessory[]];
     expect(accessory.clusters?.electricalPowerMeasurement).toEqual({ activePower: null });
   });
+
+  it('keeps offering cached meters while the settings are incomplete', async () => {
+    const { api, matter } = fakeApi();
+    const meters = new MatterMeters(api, log);
+    const item = store('acct-1111');
+    meters.restore(cached(item));
+
+    await meters.sync([item], { now: NOW, updating: false });
+
+    expect(matter.unregisterPlatformAccessories).not.toHaveBeenCalled();
+    expect(matter.registerPlatformAccessories).toHaveBeenCalledTimes(1);
+    const [, , [accessory]] = matter.registerPlatformAccessories.mock.calls[0] as unknown as [string, string, MatterAccessory[]];
+    expect(accessory.UUID).toBe(uuidOf(item));
+  });
+
+  it('still offers the other meters when one fails', async () => {
+    const { api, matter } = fakeApi();
+    const meters = new MatterMeters(api, log, config());
+    const first = store('acct-1111');
+    const second = store('acct-2222');
+    matter.registerPlatformAccessories.mockRejectedValueOnce(new Error('bridge busy'));
+
+    await meters.sync([first, second], { now: NOW, updating: true });
+
+    expect(matter.registerPlatformAccessories).toHaveBeenCalledTimes(2);
+    expect(log.error).toHaveBeenCalledWith('Could not update the meter for account ending 1111:', 'bridge busy');
+  });
 });

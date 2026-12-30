@@ -2,6 +2,21 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.2.3
+
+Fixes from a code and security review.
+
+- Security, Exelon utilities (ComEd, BGE, PECO, Pepco, Delmarva, Atlantic City Electric): the plugin now checks the full sign-in address, after the page's tenant path is added, before it sends your password. Before, it checked only the first part, so an unusual page could have pointed the password at another site.
+- Security, PG&E: when a sign-in ends at an unexpected address, the log and the settings page name only that site. Before, they showed the whole address, which can carry session details.
+- Privacy, Exelon utilities: the saved sign-in data now keeps only the account number and state, not the full account record with the service address.
+- A meter is no longer counted as missing when some of a login's accounts could not be opened in one update, or when Opower answers without an account list. Either could have led to a meter being removed after a week.
+- With incomplete settings, the plugin keeps offering the meters Apple Home already has, so a typo does not cost their rooms and automations.
+- One meter that fails to update no longer stops the others.
+- History and sign-in files reach the disk before they replace the old ones, so a power cut cannot leave an empty file. The settings page and the plugin no longer share one temporary file name, and opening the settings page no longer moves an unreadable history file aside.
+- A failure to save the sign-in data or the sign-in result now shows as a warning in the log, not only in debug output.
+- A page with a malformed character code no longer causes a confusing error.
+- Build tools: a newer minimatch, for a moderate advisory (GHSA-p9q2-3w37-w9wr). It is only used to build and test, not in the plugin you install.
+
 ## 0.2.2
 
 - Switching from homebridge-evergy keeps your history. On the first start with Evergy chosen, the plugin copies the usage history that homebridge-evergy saved in its own folder under the Homebridge storage path, so your daily history, cost and the meter's energy total carry over, and the first update only downloads the last few days. homebridge-evergy's files are only read, never changed or removed. Its saved sign-in is not copied. The copy runs once, skips any account this plugin already has, skips any file it doesn't recognise, and the Homebridge log says what it copied.

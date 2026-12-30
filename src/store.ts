@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { createHash, randomBytes } from 'node:crypto';
+import { mkdir, open, readdir, readFile, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { Account, BillForecast, UsageRead } from './opower/client.js';
@@ -38,10 +38,26 @@ export interface DayUsage {
   cost: number | null;
 }
 
+/**
+ * Replace a file in one step. The temporary name is unique, because the settings page runs in its
+ * own process and can write the same file, and the data reaches the disk before the rename, so a
+ * power cut cannot leave an empty file in place of the history.
+ */
 export async function writeAtomically(path: string, content: string): Promise<void> {
-  const temporary = `${path}.tmp`;
-  await writeFile(temporary, content, { mode: 0o600 });
-  await rename(temporary, path);
+  const temporary = `${path}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
+  try {
+    const file = await open(temporary, 'wx', 0o600);
+    try {
+      await file.writeFile(content);
+      await file.sync();
+    } finally {
+      await file.close();
+    }
+    await rename(temporary, path);
+  } catch (error) {
+    await rm(temporary, { force: true }).catch(() => undefined);
+    throw error;
+  }
 }
 
 /** How the latest try to reach the utility went, for the settings page. */
@@ -117,11 +133,22 @@ export class AccountStore {
     });
   }
 
-  /** Load every saved account. Unreadable files are set aside, not deleted. */
-  static async loadAll(directory: string, onError: (message: string) => void): Promise<AccountStore[]> {
+  /**
+   * Load every saved account. Unreadable files are set aside, not deleted. With readOnly, as for the
+   * settings page, nothing on disk changes: unreadable files are only reported.
+   */
+  static async loadAll(directory: string, onError: (message: string) => void, options: { readOnly?: boolean } = {}): Promise<AccountStore[]> {
+    if (options.readOnly) {
+      const files = await readdir(directory).catch(() => [] as string[]);
+      return AccountStore.loadFiles(directory, files, onError, true);
+    }
     await mkdir(directory, { recursive: true, mode: 0o700 });
+    return AccountStore.loadFiles(directory, await readdir(directory), onError, false);
+  }
+
+  private static async loadFiles(directory: string, files: string[], onError: (message: string) => void, readOnly: boolean): Promise<AccountStore[]> {
     const stores: AccountStore[] = [];
-    for (const file of await readdir(directory)) {
+    for (const file of files) {
       if (!/^account-[0-9a-f]+\.json$/.test(file)) {
         continue;
       }
@@ -133,6 +160,10 @@ export class AccountStore {
         }
         stores.push(new AccountStore(directory, data));
       } catch (error) {
+        if (readOnly) {
+          onError(`Could not read history file ${file}: ${(error as Error).message}`);
+          continue;
+        }
         onError(`Setting aside unreadable history file ${file}: ${(error as Error).message}`);
         await rename(path, `${path}.unreadable`).catch(() => undefined);
       }
