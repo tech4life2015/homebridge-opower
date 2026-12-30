@@ -15,6 +15,14 @@ MIT-licensed projects, whose copyright and permission notices are kept below:
   Copyright (c) 2020, Graham Wetzler
 - MyMeter (src/sources/myMeter.ts): ha-snopud, https://github.com/schubydoo/ha-snopud
   Copyright (c) 2026 Schuby
+- FPL (src/sources/fpl.ts): hass-fpl, https://github.com/dotKrad/hass-fpl
+  Copyright (c) 2019 Joakim Sørensen @ludeeus
+- DTE Green Button (src/sources/greenButton.ts): dte-stats,
+  https://github.com/anthonysecco/dte-stats
+  Copyright (c) 2026 anthonysecco
+- Salt River Project (src/sources/srp.ts): srpenergy-api-client-python,
+  https://github.com/lamoreauxlab/srpenergy-api-client-python
+  Copyright (c) 2018 lamoreauxlab
 
 Each of those projects is licensed under the MIT License:
 

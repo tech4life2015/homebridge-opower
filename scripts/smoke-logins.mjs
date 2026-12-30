@@ -34,7 +34,9 @@ if (!Number.isFinite(delaySeconds) || delaySeconds < 0) {
   console.error('--delay takes a number of seconds');
   process.exit(1);
 }
-const utilities = wanted ? UTILITIES.filter((utility) => wanted.includes(utility.id)) : UTILITIES;
+// The entry for an unlisted SmartHub co-op has no address of its own to try.
+const testable = UTILITIES.filter((utility) => utility.extraField?.key !== 'host');
+const utilities = wanted ? testable.filter((utility) => wanted.includes(utility.id)) : testable;
 
 const results = [];
 for (const [index, utility] of utilities.entries()) {

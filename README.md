@@ -15,7 +15,7 @@ Your utility's electric usage in Apple Home.
 
 </div>
 
-Homebridge Opower signs in to your utility account, downloads your usage from Opower (the service behind many utilities' usage pages), and publishes it to Apple Home. It started as [Homebridge Evergy](https://github.com/tech4life2015/homebridge-evergy) and now covers 30 utilities.
+Homebridge Opower signs in to your utility account, downloads your usage from Opower (the service behind many utilities' usage pages), and publishes it to Apple Home. It started as [Homebridge Evergy](https://github.com/tech4life2015/homebridge-evergy) and now covers 30 utilities. The [beta](#try-a-beta) adds about 75 more: electric co-ops on SmartHub, Texas homes through Smart Meter Texas, utilities on MyMeter, and FPL, DTE and Salt River Project.
 
 > [!TIP]
 > **Evergy is the only utility reported working so far.** The other 29 stay **untested** until someone with an account reports back. If you use one, please [check it and tell us how it went](docs/utilities.md#check-a-utility), even when everything works.
@@ -52,12 +52,25 @@ Homebridge Opower signs in to your utility account, downloads your usage from Op
 | PG&E, Eversource | On a new device | Untested |
 | Con Edison, Orange and Rockland | With two-step sign-in on, from an authenticator key | Untested |
 
+### New in the beta
+
+These come with the [beta](#try-a-beta) and are marked **Beta** in the settings until someone reports them working. In the settings you just search for your utility; the plugin knows which site to use.
+
+| Utility | How you sign in | Status |
+| --- | --- | --- |
+| 61 electric co-ops and city utilities on SmartHub, such as Pedernales, Cobb EMC and SECO Energy, plus any other SmartHub co-op by its address | The email and password from your co-op's website or the SmartHub app | Beta |
+| Oncor, CenterPoint and TNMP, through Smart Meter Texas | A free Smart Meter Texas account, separate from your electricity company's login | Beta |
+| Snohomish County PUD, Connexus Energy, Chugach Electric, Garland, Kansas City BPU, Rochester Public Utilities, Independence and Wright-Hennepin, on MyMeter | The email and password from your utility's site | Beta |
+| Florida Power & Light | Your fpl.com login | Beta |
+| DTE Energy | A Green Button share link from your DTE account, with no password | Beta |
+| Salt River Project | Your srpnet.com login and account number | Beta |
+
 [Utilities](docs/utilities.md) has the details, how to check yours, and what isn't supported. Your utility not listed? [Ask for it](https://github.com/tech4life2015/homebridge-opower/issues/new?template=add-utility.yml).
 
 ## Install
 
 1. In the Homebridge UI, open **Plugins** and search for `homebridge-opower`.
-2. Install it, choose your utility on the settings page, and enter the username and password you use on its website.
+2. Install it, find your utility on the settings page, and enter the username and password you use on its website.
 3. Save and restart Homebridge. The first download takes up to a minute or so. After that, the settings page says **Connected**, or tells you why the sign-in did not work.
 
 Or from a terminal:
@@ -122,9 +135,12 @@ The Energy view shows the meter as **All Home**, in watts. That is your average 
 | Setting | Key | Default | |
 | --- | --- | --- | --- |
 | Utility | `utility` | | Required. One of the ids in [Utilities](docs/utilities.md), such as `evergy` |
-| Username | `username` | | Required |
-| Password | `password` | | Required |
-| Authenticator secret key | `totpSecret` | | Con Edison and Orange and Rockland only, with two-step sign-in |
+| Username | `username` | | Required, except for DTE |
+| Password | `password` | | Required, except for DTE |
+| Authenticator secret key | `totpSecret` | | Con Edison, Orange and Rockland and SmartHub co-ops only, with two-step sign-in |
+| SmartHub address | `host` | | Beta. Only for **Another co-op on SmartHub**, such as `yourcoop.smarthub.coop` |
+| Usage data link | `link` | | Beta. DTE only: the Green Button link from your DTE account |
+| Account number | `accountNumber` | | Beta. Salt River Project only |
 | Check for new usage every (hours) | `refreshHours` | `6` | 1 to 24 |
 | Days of past usage to download | `historyDays` | `90` | 7 to 1095 |
 | Show average power on the meter | `matterEstimatedPower` | `true` | Average watts of the newest published hour, usually from yesterday. Left blank when that hour is more than 3 days old, or while updates wait for a restart after a refused sign-in |
@@ -156,7 +172,7 @@ The Energy view shows the meter as **All Home**, in watts. That is your average 
 
 ## Privacy
 
-Your username and password stay in your Homebridge `config.json` and go only to your utility's sign-in service. What a utility returns after a sign-in code, so the next sign-in can skip it, is kept in the plugin's folder, readable only by Homebridge. Before the password is sent, the plugin checks that the address belongs to your utility or its sign-in service, and error messages leave out account numbers and session details. Usage goes from Opower to your Homebridge server. The plugin sends nothing anywhere else.
+Your username and password stay in your Homebridge `config.json` and go only to your utility's sign-in service. What a utility returns after a sign-in code, so the next sign-in can skip it, is kept in the plugin's folder, readable only by Homebridge. Before the password is sent, the plugin checks that the address belongs to your utility or its sign-in service, and error messages leave out account numbers and session details. Usage goes from Opower, or your utility's own site, to your Homebridge server. The plugin sends nothing anywhere else. A DTE usage data link is stored like a password and only ever opened at DTE's own address.
 
 ## Help
 
@@ -174,6 +190,6 @@ The plugin is free. If it is useful to you, you can [buy me a coffee](https://bu
 
 ## Credits
 
-The utility sign-ins and Opower formats come from [tronikos/opower](https://github.com/tronikos/opower), which also powers Home Assistant's Opower integration.
+The utility sign-ins and Opower formats come from [tronikos/opower](https://github.com/tronikos/opower), which also powers Home Assistant's Opower integration. The beta's other platforms follow open-source Home Assistant projects for [SmartHub](https://github.com/gagata/ha-smarthub-energy-sensor), [Smart Meter Texas](https://github.com/grahamwetzler/smart-meter-texas), [MyMeter](https://github.com/schubydoo/ha-snopud), [FPL](https://github.com/dotKrad/hass-fpl), [DTE](https://github.com/anthonysecco/dte-stats) and [SRP](https://github.com/lamoreauxlab/srpenergy-api-client-python); see [NOTICE](NOTICE).
 
-Unofficial. Not affiliated with or endorsed by Oracle or any utility. [Apache 2.0 license](LICENSE).
+Unofficial. Not affiliated with or endorsed by Oracle, NISC, VertexOne, Smart Meter Texas or any utility. [Apache 2.0 license](LICENSE).

@@ -4,8 +4,8 @@
   "singular": true,
   "customUi": true,
   "strictValidation": false,
-  "headerDisplay": "Adds your electric usage from an Opower-backed utility, such as Evergy, to Apple Home's Energy view. Needs Homebridge 2.5+, Matter turned on for this bridge, and iOS 27. Utilities publish usage about a day late, so this is not a live power meter.",
-  "footerDisplay": "Unofficial. Not affiliated with or endorsed by Oracle (Opower) or any utility.",
+  "headerDisplay": "Adds your electric usage from your utility, such as Evergy, to Apple Home's Energy view. Needs Homebridge 2.5+, Matter turned on for this bridge, and iOS 27. Utilities publish usage about a day late, so this is not a live power meter.",
+  "footerDisplay": "Unofficial. Not affiliated with or endorsed by Oracle (Opower), NISC (SmartHub), VertexOne (MyMeter), Smart Meter Texas or any utility.",
   "schema": {
     "type": "object",
     "required": [
@@ -215,6 +215,12 @@
             ]
           },
           {
+            "title": "DTE Energy (beta)",
+            "enum": [
+              "dte"
+            ]
+          },
+          {
             "title": "Duquesne Light (untested)",
             "enum": [
               "duquesne"
@@ -254,6 +260,12 @@
             "title": "Flathead Electric Cooperative (beta)",
             "enum": [
               "flathead"
+            ]
+          },
+          {
+            "title": "Florida Power & Light (FPL) (beta)",
+            "enum": [
+              "fpl"
             ]
           },
           {
@@ -494,6 +506,12 @@
             "title": "Sacramento Municipal Utility District (untested)",
             "enum": [
               "smud"
+            ]
+          },
+          {
+            "title": "Salt River Project (SRP) (beta)",
+            "enum": [
+              "srp"
             ]
           },
           {
