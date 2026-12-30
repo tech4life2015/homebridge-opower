@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- New beta channel. Versions like `0.4.0-beta.1`, merged to the new `beta` branch, are published to npm under the `beta` tag and as GitHub pre-releases, so testers can try new features while everyone else stays on the stable release. Merges to `main` keep publishing stable versions as before. The release workflow refuses a stable version from `beta`, a beta version from `main`, and any version that isn't newer than the current release. Nothing changes in the plugin you install. See [Try a beta](README.md#try-a-beta) and [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## 0.3.1
 
 - Fix, Pepco, Delmarva Power and Atlantic City Electric: their sign-in now starts on Exelon's own site, secure.exeloncorp.com, which the plugin's address check refused, so every sign-in stopped with "sign-in moved to an unexpected site". The check now accepts Exelon's domain too, and still refuses any other site. Found by the new smoke test.
