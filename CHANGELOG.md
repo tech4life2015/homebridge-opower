@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- You can now try new features early. Beta versions, like `0.4.0-beta.1`, can be picked from the plugin's version list in the Homebridge UI, or installed with `npm install -g homebridge-opower@beta`. Betas never install on their own, so everyone else stays on the stable release, and you can switch back the same way. See [Try a beta](README.md#try-a-beta).
+
 ## 0.3.1
 
 - Pepco, Delmarva Power and Atlantic City Electric: signing in works again. These utilities moved their sign-in to Exelon's own site, and every sign-in stopped with "sign-in moved to an unexpected site". The plugin now accepts Exelon's sign-in site, and still refuses any other.
