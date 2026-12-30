@@ -8,6 +8,10 @@ A test version. Only people who pick it get it, and the settings you have keep w
 
 - A new settings page: find your utility in one searchable list, then sign in. You no longer need to know which company runs your utility's usage pages; the plugin works that out from the utility you pick.
 - Utilities that are new in this beta have a Beta badge until someone reports them working.
+- New: 61 electric co-ops and city utilities on SmartHub, plus any other SmartHub co-op by its address. Sign in with the email and password from your co-op's website or the SmartHub app.
+- New: Oncor, CenterPoint and TNMP through Smart Meter Texas. It uses its own free account, separate from your electricity company's login; the settings page explains how to get one.
+- New: utilities on MyMeter, starting with Snohomish County PUD, Connexus Energy, Chugach Electric, Garland, Kansas City BPU, Rochester Public Utilities, Independence and Wright-Hennepin.
+- Only electricity reaches Apple Home. Water and gas on the same account are left out.
 
 ## 0.3.2
 

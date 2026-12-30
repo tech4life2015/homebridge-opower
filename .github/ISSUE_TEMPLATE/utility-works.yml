@@ -14,33 +14,106 @@ body:
         - AEP Ohio
         - AEP Texas
         - AES Indiana
+        - Appalachian Electric Cooperative
         - Appalachian Power
+        - Arkansas Valley Electric Cooperative
         - Atlantic City Electric
+        - Baldwin EMC
         - Baltimore Gas and Electric
+        - Benton PUD
+        - Berkeley Electric Cooperative
+        - Bluebonnet Electric Cooperative
         - Burbank Water and Power
+        - Carroll Electric Cooperative
+        - Cass County Electric Cooperative
+        - CenterPoint Energy (Houston)
+        - Choptank Electric Cooperative
+        - Chugach Electric
         - Clark Public Utilities
+        - Clay Electric Cooperative
+        - Cobb EMC
         - ComEd
         - Con Edison
+        - Connexus Energy
+        - CORE Electric Cooperative
+        - CoServ
+        - Cowlitz PUD
+        - Crow Wing Power
+        - Cumberland Electric Membership Corporation
+        - Delaware Electric Cooperative
         - Delmarva Power
+        - DEMCO
         - Duquesne Light
+        - East Central Energy
+        - EnergyUnited
         - Evergy
         - Eversource
+        - First Electric Cooperative
+        - Flathead Electric Cooperative
+        - Garland Power & Light
         - Glendale Water and Power
+        - Grayson-Collin Electric Cooperative
+        - Great Lakes Energy
+        - GVEC
+        - Huntsville Utilities
+        - Independence Power & Light
         - Indiana Michigan Power
+        - Jackson EMC
+        - Jackson Energy Cooperative
+        - Kansas City Board of Public Utilities
         - Kentucky Power
         - Lafayette Utilities System
+        - Lake Country Power
+        - LCEC (Lee County Electric Cooperative)
+        - Lumbee River EMC
+        - Matanuska Electric Association
+        - Mid-Carolina Electric Cooperative
+        - Middle Tennessee Electric
+        - Minnesota Valley Electric Cooperative
+        - Mountain View Electric Association
+        - New Hampshire Electric Cooperative
         - NIPSCO
+        - NOVEC
+        - Oklahoma Electric Cooperative
+        - Oncor
         - Orange and Rockland
+        - Ozarks Electric Cooperative
         - Pacific Gas and Electric
+        - Peace River Electric Cooperative
         - PECO
+        - Pedernales Electric Cooperative
         - Pepco
+        - Poudre Valley REA
         - Public Service Company of Oklahoma
         - Puget Sound Energy
+        - Rappahannock Electric Cooperative
         - Rhode Island Energy
+        - Rochester Public Utilities
         - Sacramento Municipal Utility District
+        - Sam Houston Electric Cooperative
+        - Sawnee EMC
         - Seattle City Light
+        - SECO Energy
+        - Singing River Electric
+        - SLEMCO
+        - Snapping Shoals EMC
+        - Snohomish County PUD
+        - South Kentucky RECC
         - Southern Maryland Electric Cooperative
+        - Southside Electric Cooperative
         - Southwestern Electric Power Company
+        - TNMP (Texas-New Mexico Power)
+        - Tri-County Electric Cooperative (Texas)
+        - Trico Electric Cooperative
+        - Trinity Valley Electric Cooperative
+        - United Power
+        - Volunteer Energy Cooperative
+        - Wake Electric
+        - Warren RECC
+        - Washington-St. Tammany Electric Cooperative
+        - Withlacoochee River Electric Cooperative
+        - Wright-Hennepin Electric
+        - Another co-op on SmartHub
     validations:
       required: true
   - type: dropdown
