@@ -84,3 +84,27 @@ Copy only the plugin's log lines. **Never post your password, username or whole 
 2. Send the password only to the utility's own sign-in service, and check that service's address before you do.
 3. Add it to `src/utilities/index.ts`, then run `npm run sync-utilities` to update `config.schema.json` and the issue forms. A test checks that they match.
 4. Leave `tested: false`, which shows it as untested, until someone reports that it works with a real account.
+5. Run `npm run smoke-logins -- --only <id>` to try its sign-in with a made-up login. It should report `healthy`.
+
+## Smoke test the sign-ins
+
+`npm run smoke-logins` tries each utility's sign-in once, using the plugin's own sign-in code with a made-up login (a random `@example.com` address and password). No real account is used, and nothing is saved.
+
+A utility that still works the way the plugin expects refuses the made-up login cleanly. That catches the most common way a utility breaks: a sign-in page or service that moved or changed. It cannot show that meters and usage download correctly, because that needs a real account.
+
+| Result | Meaning |
+| --- | --- |
+| `healthy` | The sign-in answered as expected and refused the made-up login, or asked for a sign-in code |
+| `changed` | The sign-in answered in a way the plugin doesn't expect: a missing page or form, an unexpected reply, a crash, or a made-up login that was accepted |
+| `unreachable` | A sign-in address couldn't be reached at all, for example a name that no longer exists or a timeout |
+| `blocked` | A bot check, CAPTCHA or rate limit stood in the way, so the sign-in itself wasn't tested |
+
+To stay gentle on the utilities, it makes one attempt per utility and waits 15 seconds between them, so a full run takes about ten minutes. Don't run it repeatedly: several failed logins in a row can get your address blocked by a utility's bot protection.
+
+```sh
+npm run smoke-logins                              # every utility
+npm run smoke-logins -- --only duquesne,pse       # just these
+npm run smoke-logins -- --delay 30 --json         # slower, as JSON
+```
+
+It never runs in `npm test` or the Build workflow. To run it on GitHub instead of your own computer, open **Actions**, choose **Smoke test sign-ins** and **Run workflow**. GitHub's servers are more likely than a home connection to meet bot checks, so a `blocked` result there is worth trying again from home. Behind a proxy, set `NODE_USE_ENV_PROXY=1` so Node uses it.

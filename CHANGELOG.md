@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.3.1
+
+- New for contributors: `npm run smoke-logins` tries each utility's sign-in once with a made-up login and reports whether it still answers the way the plugin expects (`healthy`, `changed`, `unreachable` or `blocked`). It catches a utility that moved or changed its sign-in, without anyone's account. It can't show that usage downloads work, which needs a real account. It runs only by hand, from a terminal or the new manual **Smoke test sign-ins** workflow on GitHub, never in the tests or the Build workflow. Nothing changes in the plugin you install. See [Smoke test the sign-ins](docs/utilities.md#smoke-test-the-sign-ins).
+
 ## 0.3.0
 
 Fixes from a code and security review.
