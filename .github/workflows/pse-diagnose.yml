@@ -1,0 +1,25 @@
+name: PSE diagnose (temporary)
+on:
+  push:
+    branches: [claude/pse-diagnose]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node diag/pse.mjs
+      - name: curl variants
+        run: |
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36'
+          for AL in none '*' 'en-US,en;q=0.9'; do
+            if [ "$AL" = none ]; then H=(); else H=(-H "Accept-Language: $AL"); fi
+            echo "curl AL=$AL: $(curl -s -o /tmp/p.html -w '%{http_code} %{redirect_url}' -A "$UA" "${H[@]}" https://www.pse.com/en/login) token=$(grep -c __RequestVerificationToken /tmp/p.html)"
+          done
