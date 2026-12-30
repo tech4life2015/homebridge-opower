@@ -41,9 +41,21 @@
             ]
           },
           {
+            "title": "Appalachian Electric Cooperative (beta)",
+            "enum": [
+              "appalachianelectric"
+            ]
+          },
+          {
             "title": "Appalachian Power (untested)",
             "enum": [
               "appalachianpower"
+            ]
+          },
+          {
+            "title": "Arkansas Valley Electric Cooperative (beta)",
+            "enum": [
+              "avecc"
             ]
           },
           {
@@ -53,9 +65,33 @@
             ]
           },
           {
+            "title": "Baldwin EMC (beta)",
+            "enum": [
+              "baldwinemc"
+            ]
+          },
+          {
             "title": "Baltimore Gas and Electric (untested)",
             "enum": [
               "bge"
+            ]
+          },
+          {
+            "title": "Benton PUD (beta)",
+            "enum": [
+              "bentonpud"
+            ]
+          },
+          {
+            "title": "Berkeley Electric Cooperative (beta)",
+            "enum": [
+              "berkeley"
+            ]
+          },
+          {
+            "title": "Bluebonnet Electric Cooperative (beta)",
+            "enum": [
+              "bluebonnet"
             ]
           },
           {
@@ -65,9 +101,51 @@
             ]
           },
           {
+            "title": "Carroll Electric Cooperative (beta)",
+            "enum": [
+              "carroll"
+            ]
+          },
+          {
+            "title": "Cass County Electric Cooperative (beta)",
+            "enum": [
+              "casscounty"
+            ]
+          },
+          {
+            "title": "CenterPoint Energy (Houston) (beta)",
+            "enum": [
+              "centerpoint"
+            ]
+          },
+          {
+            "title": "Choptank Electric Cooperative (beta)",
+            "enum": [
+              "choptank"
+            ]
+          },
+          {
+            "title": "Chugach Electric (beta)",
+            "enum": [
+              "chugach"
+            ]
+          },
+          {
             "title": "Clark Public Utilities (untested)",
             "enum": [
               "clark"
+            ]
+          },
+          {
+            "title": "Clay Electric Cooperative (beta)",
+            "enum": [
+              "clayelectric"
+            ]
+          },
+          {
+            "title": "Cobb EMC (beta)",
+            "enum": [
+              "cobbemc"
             ]
           },
           {
@@ -83,15 +161,75 @@
             ]
           },
           {
+            "title": "Connexus Energy (beta)",
+            "enum": [
+              "connexus"
+            ]
+          },
+          {
+            "title": "CORE Electric Cooperative (beta)",
+            "enum": [
+              "core"
+            ]
+          },
+          {
+            "title": "CoServ (beta)",
+            "enum": [
+              "coserv"
+            ]
+          },
+          {
+            "title": "Cowlitz PUD (beta)",
+            "enum": [
+              "cowlitzpud"
+            ]
+          },
+          {
+            "title": "Crow Wing Power (beta)",
+            "enum": [
+              "crowwing"
+            ]
+          },
+          {
+            "title": "Cumberland Electric Membership Corporation (beta)",
+            "enum": [
+              "cemc"
+            ]
+          },
+          {
+            "title": "Delaware Electric Cooperative (beta)",
+            "enum": [
+              "decoop"
+            ]
+          },
+          {
             "title": "Delmarva Power (untested)",
             "enum": [
               "delmarva"
             ]
           },
           {
+            "title": "DEMCO (beta)",
+            "enum": [
+              "demco"
+            ]
+          },
+          {
             "title": "Duquesne Light (untested)",
             "enum": [
               "duquesne"
+            ]
+          },
+          {
+            "title": "East Central Energy (beta)",
+            "enum": [
+              "eastcentral"
+            ]
+          },
+          {
+            "title": "EnergyUnited (beta)",
+            "enum": [
+              "energyunited"
             ]
           },
           {
@@ -107,15 +245,81 @@
             ]
           },
           {
+            "title": "First Electric Cooperative (beta)",
+            "enum": [
+              "firstelectric"
+            ]
+          },
+          {
+            "title": "Flathead Electric Cooperative (beta)",
+            "enum": [
+              "flathead"
+            ]
+          },
+          {
+            "title": "Garland Power & Light (beta)",
+            "enum": [
+              "garland"
+            ]
+          },
+          {
             "title": "Glendale Water and Power (untested)",
             "enum": [
               "gwp"
             ]
           },
           {
+            "title": "Grayson-Collin Electric Cooperative (beta)",
+            "enum": [
+              "graysoncollin"
+            ]
+          },
+          {
+            "title": "Great Lakes Energy (beta)",
+            "enum": [
+              "greatlakes"
+            ]
+          },
+          {
+            "title": "GVEC (beta)",
+            "enum": [
+              "gvec"
+            ]
+          },
+          {
+            "title": "Huntsville Utilities (beta)",
+            "enum": [
+              "huntsville"
+            ]
+          },
+          {
+            "title": "Independence Power & Light (beta)",
+            "enum": [
+              "ipl"
+            ]
+          },
+          {
             "title": "Indiana Michigan Power (untested)",
             "enum": [
               "imp"
+            ]
+          },
+          {
+            "title": "Jackson EMC (beta)",
+            "enum": [
+              "jacksonemc"
+            ]
+          },
+          {
+            "title": "Jackson Energy Cooperative (beta)",
+            "enum": [
+              "jacksonenergy"
+            ]
+          },
+          {
+            "title": "Kansas City Board of Public Utilities (beta)",
+            "enum": [
+              "kcbpu"
             ]
           },
           {
@@ -131,9 +335,81 @@
             ]
           },
           {
+            "title": "Lake Country Power (beta)",
+            "enum": [
+              "lakecountry"
+            ]
+          },
+          {
+            "title": "LCEC (Lee County Electric Cooperative) (beta)",
+            "enum": [
+              "lcec"
+            ]
+          },
+          {
+            "title": "Lumbee River EMC (beta)",
+            "enum": [
+              "lumbeeriver"
+            ]
+          },
+          {
+            "title": "Matanuska Electric Association (beta)",
+            "enum": [
+              "mea"
+            ]
+          },
+          {
+            "title": "Mid-Carolina Electric Cooperative (beta)",
+            "enum": [
+              "midcarolina"
+            ]
+          },
+          {
+            "title": "Middle Tennessee Electric (beta)",
+            "enum": [
+              "mte"
+            ]
+          },
+          {
+            "title": "Minnesota Valley Electric Cooperative (beta)",
+            "enum": [
+              "mvec"
+            ]
+          },
+          {
+            "title": "Mountain View Electric Association (beta)",
+            "enum": [
+              "mvea"
+            ]
+          },
+          {
+            "title": "New Hampshire Electric Cooperative (beta)",
+            "enum": [
+              "nhec"
+            ]
+          },
+          {
             "title": "NIPSCO (untested)",
             "enum": [
               "nipsco"
+            ]
+          },
+          {
+            "title": "NOVEC (beta)",
+            "enum": [
+              "novec"
+            ]
+          },
+          {
+            "title": "Oklahoma Electric Cooperative (beta)",
+            "enum": [
+              "okcoop"
+            ]
+          },
+          {
+            "title": "Oncor (beta)",
+            "enum": [
+              "oncor"
             ]
           },
           {
@@ -143,9 +419,21 @@
             ]
           },
           {
+            "title": "Ozarks Electric Cooperative (beta)",
+            "enum": [
+              "ozarks"
+            ]
+          },
+          {
             "title": "Pacific Gas and Electric (untested)",
             "enum": [
               "pge"
+            ]
+          },
+          {
+            "title": "Peace River Electric Cooperative (beta)",
+            "enum": [
+              "peaceriver"
             ]
           },
           {
@@ -155,9 +443,21 @@
             ]
           },
           {
+            "title": "Pedernales Electric Cooperative (beta)",
+            "enum": [
+              "pec"
+            ]
+          },
+          {
             "title": "Pepco (untested)",
             "enum": [
               "pepco"
+            ]
+          },
+          {
+            "title": "Poudre Valley REA (beta)",
+            "enum": [
+              "pvrea"
             ]
           },
           {
@@ -173,9 +473,21 @@
             ]
           },
           {
+            "title": "Rappahannock Electric Cooperative (beta)",
+            "enum": [
+              "myrec"
+            ]
+          },
+          {
             "title": "Rhode Island Energy (untested)",
             "enum": [
               "rienergy"
+            ]
+          },
+          {
+            "title": "Rochester Public Utilities (beta)",
+            "enum": [
+              "rpu"
             ]
           },
           {
@@ -185,9 +497,57 @@
             ]
           },
           {
+            "title": "Sam Houston Electric Cooperative (beta)",
+            "enum": [
+              "samhouston"
+            ]
+          },
+          {
+            "title": "Sawnee EMC (beta)",
+            "enum": [
+              "sawnee"
+            ]
+          },
+          {
             "title": "Seattle City Light (untested)",
             "enum": [
               "scl"
+            ]
+          },
+          {
+            "title": "SECO Energy (beta)",
+            "enum": [
+              "seco"
+            ]
+          },
+          {
+            "title": "Singing River Electric (beta)",
+            "enum": [
+              "singingriver"
+            ]
+          },
+          {
+            "title": "SLEMCO (beta)",
+            "enum": [
+              "slemco"
+            ]
+          },
+          {
+            "title": "Snapping Shoals EMC (beta)",
+            "enum": [
+              "ssemc"
+            ]
+          },
+          {
+            "title": "Snohomish County PUD (beta)",
+            "enum": [
+              "snopud"
+            ]
+          },
+          {
+            "title": "South Kentucky RECC (beta)",
+            "enum": [
+              "skrecc"
             ]
           },
           {
@@ -197,9 +557,87 @@
             ]
           },
           {
+            "title": "Southside Electric Cooperative (beta)",
+            "enum": [
+              "southside"
+            ]
+          },
+          {
             "title": "Southwestern Electric Power Company (untested)",
             "enum": [
               "swepco"
+            ]
+          },
+          {
+            "title": "TNMP (Texas-New Mexico Power) (beta)",
+            "enum": [
+              "tnmp"
+            ]
+          },
+          {
+            "title": "Tri-County Electric Cooperative (Texas) (beta)",
+            "enum": [
+              "tcectexas"
+            ]
+          },
+          {
+            "title": "Trico Electric Cooperative (beta)",
+            "enum": [
+              "trico"
+            ]
+          },
+          {
+            "title": "Trinity Valley Electric Cooperative (beta)",
+            "enum": [
+              "tvec"
+            ]
+          },
+          {
+            "title": "United Power (beta)",
+            "enum": [
+              "unitedpower"
+            ]
+          },
+          {
+            "title": "Volunteer Energy Cooperative (beta)",
+            "enum": [
+              "volunteer"
+            ]
+          },
+          {
+            "title": "Wake Electric (beta)",
+            "enum": [
+              "wakeelectric"
+            ]
+          },
+          {
+            "title": "Warren RECC (beta)",
+            "enum": [
+              "wrecc"
+            ]
+          },
+          {
+            "title": "Washington-St. Tammany Electric Cooperative (beta)",
+            "enum": [
+              "wste"
+            ]
+          },
+          {
+            "title": "Withlacoochee River Electric Cooperative (beta)",
+            "enum": [
+              "wrec"
+            ]
+          },
+          {
+            "title": "Wright-Hennepin Electric (beta)",
+            "enum": [
+              "whe"
+            ]
+          },
+          {
+            "title": "Another co-op on SmartHub (beta)",
+            "enum": [
+              "smarthub"
             ]
           }
         ]
@@ -220,7 +658,7 @@
       "totpSecret": {
         "title": "Authenticator secret key",
         "type": "string",
-        "description": "Only for Con Edison and Orange and Rockland accounts with two-step sign-in. The key shown when you set up an authenticator app, not a 6-digit code.",
+        "description": "Only for Con Edison, Orange and Rockland and SmartHub co-op accounts with two-step sign-in. The key shown when you set up an authenticator app, not a 6-digit code.",
         "x-schema-form": {
           "type": "password"
         }

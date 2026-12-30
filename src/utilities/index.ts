@@ -8,6 +8,9 @@ import { opowerDirect } from './opowerDirect.js';
 import { pge } from './pge.js';
 import { seattleCityLight } from './seattle.js';
 import { duquesneLight, lafayetteUtilities, pugetSoundEnergy, smeco } from './simple.js';
+import { myMeterUtilities } from './myMeter.js';
+import { smartHubUtilities } from './smarthub.js';
+import { smartMeterTexasUtilities } from './smartMeterTexas.js';
 import { smud } from './smud.js';
 import type { OpowerUtility, Utility } from './types.js';
 
@@ -56,12 +59,17 @@ const OPOWER: OpowerUtility[] = [
 ];
 
 /** Utilities on other platforms. Each stays marked as a beta in the settings until it has testers. */
-const OTHERS: Utility[] = [];
+const OTHERS: Utility[] = [
+  ...smartHubUtilities,
+  ...smartMeterTexasUtilities,
+  ...myMeterUtilities,
+];
 
 const ALL: Utility[] = [...OPOWER, ...OTHERS];
 
-/** Sorted by name for the settings page. */
-export const UTILITIES: readonly Utility[] = [...ALL].sort((a, b) => a.name.localeCompare(b.name));
+/** Sorted by name for the settings page, with the entry for an unlisted co-op last. */
+export const UTILITIES: readonly Utility[] = [...ALL].sort((a, b) =>
+  Number(Boolean(a.extraField?.key === 'host')) - Number(Boolean(b.extraField?.key === 'host')) || a.name.localeCompare(b.name));
 
 export function findUtility(id: unknown): Utility | undefined {
   return UTILITIES.find((utility) => utility.id === id);

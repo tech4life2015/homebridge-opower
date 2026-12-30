@@ -1,8 +1,8 @@
 # Utilities
 
-The plugin works with utilities whose usage pages are run by Opower. The usage, cost and forecast requests are the same for all of them. What differs is how each utility signs you in.
+The plugin started with utilities whose usage pages are run by Opower, and the beta adds utilities on other platforms. In the settings you pick your utility from one list, and the plugin knows which platform it uses.
 
-## Supported now
+## On Opower
 
 Each utility stays **untested** until someone reports that it works with a real account. If you use one, please [check it](#check-a-utility) and tell us how it went, even when everything works.
 
@@ -39,6 +39,104 @@ Each utility stays **untested** until someone reports that it works with a real 
 | Southern Maryland Electric Cooperative | `smeco` | No | Untested |
 | Southwestern Electric Power Company | `swepco` | No | Untested |
 
+## New in the beta
+
+These platforms are new in the beta (`0.4.0-beta.1` and later; see [Try a beta](../README.md#try-a-beta)). Every utility here stays **untested** until someone reports that it works, so please [check yours](#check-a-utility) and tell us how it went. The plugin reads only electricity: water and gas on the same account never add to the meter.
+
+### SmartHub (electric co-ops)
+
+Many co-ops run their account site on NISC SmartHub. Sign in with the email and password from the co-op's website or the SmartHub app. Usage comes by the hour, usually a day late. If your co-op asks for a code at sign-in, add your authenticator app's secret key in the settings. If your co-op isn't listed, choose **Another co-op on SmartHub** and enter the address you sign in at, ending in `.smarthub.coop`.
+
+| Utility | Id | Sign-in site | Status |
+| --- | --- | --- | --- |
+| Appalachian Electric Cooperative | `appalachianelectric` | aec.smarthub.coop | Beta, untested |
+| Arkansas Valley Electric Cooperative | `avecc` | avecc.smarthub.coop | Beta, untested |
+| Baldwin EMC | `baldwinemc` | baldwinemc.smarthub.coop | Beta, untested |
+| Benton PUD | `bentonpud` | bentonpud.smarthub.coop | Beta, untested |
+| Berkeley Electric Cooperative | `berkeley` | becsc.smarthub.coop | Beta, untested |
+| Bluebonnet Electric Cooperative | `bluebonnet` | bluebonnet.smarthub.coop | Beta, untested |
+| Carroll Electric Cooperative | `carroll` | cecpower.smarthub.coop | Beta, untested |
+| Cass County Electric Cooperative | `casscounty` | kwh.smarthub.coop | Beta, untested |
+| Choptank Electric Cooperative | `choptank` | choptankelectric.smarthub.coop | Beta, untested |
+| Clay Electric Cooperative | `clayelectric` | clayelectric.smarthub.coop | Beta, untested |
+| Cobb EMC | `cobbemc` | cobbemc.smarthub.coop | Beta, untested |
+| CORE Electric Cooperative | `core` | core.smarthub.coop | Beta, untested |
+| CoServ | `coserv` | coserv.smarthub.coop | Beta, untested |
+| Cowlitz PUD | `cowlitzpud` | cowlitzpud.smarthub.coop | Beta, untested |
+| Crow Wing Power | `crowwing` | cwpower.smarthub.coop | Beta, untested |
+| Cumberland Electric Membership Corporation | `cemc` | cemc.smarthub.coop | Beta, untested |
+| Delaware Electric Cooperative | `decoop` | decoop.smarthub.coop | Beta, untested |
+| DEMCO | `demco` | demco.smarthub.coop | Beta, untested |
+| East Central Energy | `eastcentral` | ecemn.smarthub.coop | Beta, untested |
+| EnergyUnited | `energyunited` | energyunited.smarthub.coop | Beta, untested |
+| First Electric Cooperative | `firstelectric` | firstelectric.smarthub.coop | Beta, untested |
+| Flathead Electric Cooperative | `flathead` | flatheadelectric.smarthub.coop | Beta, untested |
+| Grayson-Collin Electric Cooperative | `graysoncollin` | graysoncollin.smarthub.coop | Beta, untested |
+| Great Lakes Energy | `greatlakes` | glenergy.smarthub.coop | Beta, untested |
+| GVEC | `gvec` | gvec.smarthub.coop | Beta, untested |
+| Huntsville Utilities | `huntsville` | hsvutil.smarthub.coop | Beta, untested |
+| Jackson EMC | `jacksonemc` | jacksonemc.smarthub.coop | Beta, untested |
+| Jackson Energy Cooperative | `jacksonenergy` | jacksonenergy.smarthub.coop | Beta, untested |
+| Lake Country Power | `lakecountry` | lakecountrypower.smarthub.coop | Beta, untested |
+| LCEC (Lee County Electric Cooperative) | `lcec` | lcecswfl.smarthub.coop | Beta, untested |
+| Lumbee River EMC | `lumbeeriver` | lumbeeriver.smarthub.coop | Beta, untested |
+| Matanuska Electric Association | `mea` | mea.smarthub.coop | Beta, untested |
+| Mid-Carolina Electric Cooperative | `midcarolina` | mcecoop.smarthub.coop | Beta, untested |
+| Middle Tennessee Electric | `mte` | mtemc.smarthub.coop | Beta, untested |
+| Minnesota Valley Electric Cooperative | `mvec` | mvec.smarthub.coop | Beta, untested |
+| Mountain View Electric Association | `mvea` | mvea.smarthub.coop | Beta, untested |
+| New Hampshire Electric Cooperative | `nhec` | nhec.smarthub.coop | Beta, untested |
+| NOVEC | `novec` | novec.smarthub.coop | Beta, untested |
+| Oklahoma Electric Cooperative | `okcoop` | okcoop.smarthub.coop | Beta, untested |
+| Ozarks Electric Cooperative | `ozarks` | ozarksecc.smarthub.coop | Beta, untested |
+| Peace River Electric Cooperative | `peaceriver` | precorp.smarthub.coop | Beta, untested |
+| Pedernales Electric Cooperative | `pec` | pec.smarthub.coop | Beta, untested |
+| Poudre Valley REA | `pvrea` | pvrea.smarthub.coop | Beta, untested |
+| Rappahannock Electric Cooperative | `myrec` | myrec.smarthub.coop | Beta, untested |
+| Sam Houston Electric Cooperative | `samhouston` | samhouston.smarthub.coop | Beta, untested |
+| Sawnee EMC | `sawnee` | sawnee.smarthub.coop | Beta, untested |
+| SECO Energy | `seco` | secoenergy.smarthub.coop | Beta, untested |
+| Singing River Electric | `singingriver` | singingriver.smarthub.coop | Beta, untested |
+| SLEMCO | `slemco` | slemco.smarthub.coop | Beta, untested |
+| Snapping Shoals EMC | `ssemc` | ssemc.smarthub.coop | Beta, untested |
+| South Kentucky RECC | `skrecc` | skrecc.smarthub.coop | Beta, untested |
+| Southside Electric Cooperative | `southside` | sec.smarthub.coop | Beta, untested |
+| Tri-County Electric Cooperative (Texas) | `tcectexas` | tcectexas.smarthub.coop | Beta, untested |
+| Trico Electric Cooperative | `trico` | trico.smarthub.coop | Beta, untested |
+| Trinity Valley Electric Cooperative | `tvec` | tvec.smarthub.coop | Beta, untested |
+| United Power | `unitedpower` | unitedpower.smarthub.coop | Beta, untested |
+| Volunteer Energy Cooperative | `volunteer` | volunteer.smarthub.coop | Beta, untested |
+| Wake Electric | `wakeelectric` | wemc.smarthub.coop | Beta, untested |
+| Warren RECC | `wrecc` | wrecc.smarthub.coop | Beta, untested |
+| Washington-St. Tammany Electric Cooperative | `wste` | wste.smarthub.coop | Beta, untested |
+| Withlacoochee River Electric Cooperative | `wrec` | withlacoochee.smarthub.coop | Beta, untested |
+| Another co-op on SmartHub | `smarthub` | The address you enter | Beta, untested |
+
+### Smart Meter Texas
+
+Oncor, CenterPoint and TNMP meters report to [Smart Meter Texas](https://www.smartmetertexas.com), a free state site. It has its own account, separate from your electricity company's login. If you don't have one, create it at smartmetertexas.com with the ESI ID and meter number from your bill, then use that username and password in the plugin. Usage comes by the hour, about a day late. AEP Texas customers use AEP's Opower site, listed above.
+
+| Utility | Id | Sign-in site | Status |
+| --- | --- | --- | --- |
+| CenterPoint Energy (Houston) | `centerpoint` | smartmetertexas.com | Beta, untested |
+| Oncor | `oncor` | smartmetertexas.com | Beta, untested |
+| TNMP (Texas-New Mexico Power) | `tnmp` | smartmetertexas.com | Beta, untested |
+
+### MyMeter
+
+Some utilities run their account site on MyMeter. Sign in with the email and password you use there. Usage comes by the hour, a few hours late. Accounts that need a code or a security question at every sign-in can't be read yet.
+
+| Utility | Id | Sign-in site | Status |
+| --- | --- | --- | --- |
+| Chugach Electric | `chugach` | myaccount.chugachelectric.com | Beta, untested |
+| Connexus Energy | `connexus` | myaccount.connexusenergy.com | Beta, untested |
+| Garland Power & Light | `garland` | utilities.garlandtx.gov | Beta, untested |
+| Independence Power & Light | `ipl` | utilities.independencemo.gov | Beta, untested |
+| Kansas City Board of Public Utilities | `kcbpu` | mymeter.bpu.com | Beta, untested |
+| Rochester Public Utilities | `rpu` | my.rpu.org | Beta, untested |
+| Snohomish County PUD | `snopud` | my.snopud.com | Beta, untested |
+| Wright-Hennepin Electric | `whe` | mymeter.whe.org | Beta, untested |
+
 ## Not supported
 
 - **City of Austin Utilities:** its Opower portal gives only bill totals, with no usage, so there is nothing for a meter to count.
@@ -54,7 +152,7 @@ You can check a login in two ways. Neither changes anything in your utility acco
 OPOWER_UTILITY=nipsco OPOWER_USERNAME='you@example.com' OPOWER_PASSWORD='your password' npx -p homebridge-opower opower-check
 ```
 
-Use your utility's id from the table. For Con Edison or Orange and Rockland with two-step sign-in, also set `OPOWER_TOTP_SECRET`. If your utility sends a code, `opower-check` asks where to send it and then for the code. Your shell may keep this command, and so your password, in its history.
+Use your utility's id from the tables. For Con Edison, Orange and Rockland or a SmartHub co-op with two-step sign-in, also set `OPOWER_TOTP_SECRET`. For **Another co-op on SmartHub**, also set `OPOWER_HOST` to your co-op's SmartHub address. If your utility sends a code, `opower-check` asks where to send it and then for the code. Your shell may keep this command, and so your password, in its history.
 
 **In Homebridge**, install the plugin, choose your utility, save, and restart. If your utility sends codes, use **Send code** on the settings page first. For more detail in the log, turn on **Homebridge Debug Mode** in the Homebridge UI's settings and restart again.
 
@@ -80,7 +178,8 @@ Copy only the plugin's log lines. **Never post your password, username or whole 
 
 ## Adding a utility
 
-1. Add a module in `src/utilities/` that exports a `Utility` (see `types.ts`). Its `login` returns the Opower subdomain, the utility code used in API paths (usually the same), and a token, or `null` when Opower keeps the session in a cookie. A sign-in that needs a code throws `MfaRequired` with a handler; what the handler's `submit` returns is saved and passed back as `loginData` next time.
+1. For an Opower utility, add a module in `src/utilities/` that exports an `OpowerUtility` (see `types.ts`). Its `login` returns the Opower subdomain, the utility code used in API paths (usually the same), and a token, or `null` when Opower keeps the session in a cookie. A sign-in that needs a code throws `MfaRequired` with a handler; what the handler's `submit` returns is saved and passed back as `loginData` next time.
+   For a utility on another platform, export a `SourceUtility` whose `connect` signs in and returns a `UsageSource` from `src/sources/`. A source lists electric accounts only and returns usage for a range of days.
 2. Send the password only to the utility's own sign-in service, and check that service's address before you do.
 3. Add it to `src/utilities/index.ts`, then run `npm run sync-utilities` to update `config.schema.json` and the issue forms. A test checks that they match.
 4. Leave `tested: false`, which shows it as untested, until someone reports that it works with a real account.
