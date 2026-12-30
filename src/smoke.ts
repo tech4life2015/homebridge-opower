@@ -5,11 +5,13 @@
  *
  * Used by scripts/smoke-logins.mjs. Nothing here runs in the unit tests or CI against real sites.
  */
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 
 import { AuthError, MfaRequired, ServiceError } from './opower/errors.js';
 import { describePath, HttpSession, type FetchLike } from './opower/http.js';
-import type { Utility } from './utilities/types.js';
+import { openSource } from './sources/index.js';
+import { LocalTime } from './time.js';
+import type { SourceContext, Utility } from './utilities/types.js';
 
 export type SmokeOutcome =
   /** The sign-in pages answered as the plugin expects and the made-up login was refused, or a code was asked for. */
@@ -100,6 +102,17 @@ function hide(text: string, login: { username: string; password: string }): stri
   return text.split(login.username).join('<username>').split(login.password).join('<password>');
 }
 
+/** Made-up values for the settings some utilities need besides a login. */
+function madeUpExtras(utility: Utility): Pick<SourceContext, 'time' | 'link' | 'accountNumber'> {
+  const extras: Pick<SourceContext, 'time' | 'link' | 'accountNumber'> = { time: new LocalTime(utility.timeZone) };
+  if (utility.extraField?.key === 'link') {
+    extras.link = `https://usagedata.dteenergy.com/link/${randomUUID()}`;
+  } else if (utility.extraField?.key === 'accountNumber') {
+    extras.accountNumber = String(randomInt(100_000_000, 999_999_999));
+  }
+  return extras;
+}
+
 /** Run one utility's sign-in once with a made-up login. Never throws. */
 export async function smokeTestUtility(
   utility: Utility, fetchImpl: FetchLike = fetch, timeoutMs = 120_000, login = madeUpLogin(),
@@ -116,7 +129,7 @@ export async function smokeTestUtility(
     timer = setTimeout(() => resolve('timeout'), timeoutMs);
   });
   try {
-    const attempt = utility.login({ http, username: login.username, password: login.password, loginData: {} });
+    const attempt = openSource(utility, { http, username: login.username, password: login.password, loginData: {}, ...madeUpExtras(utility) });
     attempt.catch(() => undefined);
     const ended = await Promise.race([attempt, timeout]);
     if (ended === 'timeout') {

@@ -8,7 +8,7 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { AuthError, MfaRequired, ServiceError } from '../opower/errors.js';
 import type { HttpSession } from '../opower/http.js';
-import type { MfaHandler, OpowerSession, Utility } from './types.js';
+import type { MfaHandler, OpowerSession, OpowerUtility } from './types.js';
 
 type Json = Record<string, unknown>;
 
@@ -324,7 +324,7 @@ async function* otherAccounts(b2c: B2c, subdomain: string, subdomainFor: (accoun
   }
 }
 
-function exelon(details: ExelonDetails): Utility {
+function exelon(details: ExelonDetails): OpowerUtility {
   const subdomainFor = (account: Json): string => {
     if (typeof details.subdomain === 'string') {
       return details.subdomain;
@@ -393,7 +393,7 @@ function exelon(details: ExelonDetails): Utility {
   };
 }
 
-export const exelonUtilities: Utility[] = [
+export const exelonUtilities: OpowerUtility[] = [
   {
     id: 'comed', name: 'ComEd', shortName: 'ComEd', timeZone: 'America/Chicago', subdomain: 'cec',
     loginDomain: 'secure.comed.com', euDomain: 'eudapi.comed.com',

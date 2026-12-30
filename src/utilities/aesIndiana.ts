@@ -6,7 +6,7 @@
 import { AuthError, ServiceError } from '../opower/errors.js';
 import type { HttpSession } from '../opower/http.js';
 import { parseForms } from './html.js';
-import type { Utility } from './types.js';
+import type { OpowerUtility } from './types.js';
 
 const OPOWER_HOST = 'aesi.opower.com';
 const START = `https://${OPOWER_HOST}/ei/x/dashboard`;
@@ -50,7 +50,7 @@ async function finishHandOff(http: HttpSession, page: string, html: string): Pro
   }
 }
 
-export const aesIndiana: Utility = {
+export const aesIndiana: OpowerUtility = {
   id: 'aesindiana',
   name: 'AES Indiana',
   shortName: 'AES Indiana',

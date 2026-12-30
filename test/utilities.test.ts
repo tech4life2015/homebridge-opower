@@ -114,7 +114,7 @@ describe('config schema', () => {
     expect(offered).toEqual(UTILITIES.map((utility) => utility.id));
     expect(schema.pluginAlias).toBe('Opower');
     // Homebridge's checks want required fields as a list, not "required": true on each field.
-    expect(schema.schema.required).toEqual(['name', 'utility', 'username', 'password']);
+    expect(schema.schema.required).toEqual(['name', 'utility']);
     expect(JSON.stringify(schema)).not.toContain('"required":true');
   });
 });

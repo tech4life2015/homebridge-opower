@@ -3,7 +3,7 @@
  * The request follows those utilities' modules in https://github.com/tronikos/opower (Apache-2.0).
  */
 import { AuthError, ServiceError } from '../opower/errors.js';
-import type { Utility } from './types.js';
+import type { OpowerUtility } from './types.js';
 
 interface DirectUtility {
   id: string;
@@ -17,7 +17,7 @@ interface DirectUtility {
 }
 
 /** Opower keeps the session in a cookie, which HttpSession sends with later requests. */
-export function opowerDirect(details: DirectUtility): Utility {
+export function opowerDirect(details: DirectUtility): OpowerUtility {
   const subdomain = details.subdomain;
   const utilityCode = details.utilityCode ?? subdomain;
   return {

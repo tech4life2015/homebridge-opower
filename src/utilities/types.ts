@@ -1,4 +1,6 @@
+import type { Account, BillForecast, UsageRead } from '../opower/client.js';
 import type { HttpSession } from '../opower/http.js';
+import type { LocalTime } from '../time.js';
 
 /** What the shared Opower client needs after a utility's sign-in. */
 export interface OpowerSession {
@@ -35,6 +37,58 @@ export interface LoginContext {
   totpSecret?: string;
 }
 
+/** Where a utility's usage comes from. Opower is the original; the others each have their own sign-in and requests. */
+export type Platform = 'opower' | 'smarthub' | 'smartmetertexas' | 'mymeter' | 'fpl' | 'greenbutton' | 'srp';
+
+/** Shown beside a utility in the settings list, for platforms that several utilities share. */
+export const PLATFORM_LABELS: Partial<Record<Platform, string>> = {
+  opower: 'Opower',
+  smarthub: 'SmartHub',
+  smartmetertexas: 'Smart Meter Texas',
+  mymeter: 'MyMeter',
+  greenbutton: 'Green Button',
+};
+
+/** A setting some utilities need besides a username and password. */
+export interface ExtraField {
+  /** Where it is stored in config.json. */
+  key: 'host' | 'link' | 'accountNumber';
+  label: string;
+  /** One sentence under the box. */
+  help: string;
+  placeholder?: string;
+  /** Checked before anything is sent anywhere, so a typo cannot send the login to another site. */
+  pattern: RegExp;
+  /** Said when the value does not match. */
+  invalid: string;
+  /** Hidden like a password, for values that give access by themselves (a share link). */
+  secret?: boolean;
+}
+
+/** Everything a non-Opower source needs to sign in and read usage. */
+export interface SourceContext extends LoginContext {
+  /** The utility's time zone, or the server's for a co-op the plugin does not list. */
+  time: LocalTime;
+  host?: string;
+  link?: string;
+  accountNumber?: string;
+}
+
+/** Reads one sign-in's electric accounts and their usage. The Opower client is one; each other platform has its own. */
+export interface UsageSource {
+  /** Electric accounts only: water and gas must never add to the energy meter. */
+  getAccounts(): Promise<Account[]>;
+  /**
+   * Reads between two local calendar days, both inclusive. `complete` is false when only the newer
+   * part could be read this time.
+   */
+  getReads(account: Account, from: string, to: string): Promise<{ reads: UsageRead[]; complete: boolean }>;
+  /** The current bill, where the platform offers one. */
+  getForecast?(account: Account): Promise<BillForecast | undefined>;
+  /** True when some of the login's accounts could not be opened this time, so the list may be short. */
+  readonly partial?: boolean;
+}
+
 /** One step of a sign-in that needs a code from the person. */
 export interface MfaHandler {
   /** Where the code can be sent, by id, e.g. { sms_1: 'Text to ***-***-1234' }. Empty when the code is already on its way. */
@@ -54,8 +108,8 @@ export type CodePolicy =
   /** Needs an authenticator app's secret key to sign in unattended, when two-step sign-in is on. */
   | 'totp';
 
-/** One utility: how to sign in, and the facts Opower needs about it. */
-export interface Utility {
+/** What every utility has, whatever platform it is on. */
+interface UtilityBase {
   /** Stored in config.json. Never change one after release. */
   id: string;
   /** Full name for the settings page. */
@@ -72,9 +126,39 @@ export interface Utility {
   passwordNote: string;
   /** Defaults to 'none'. */
   codes?: CodePolicy;
+  /** Words people search the list with besides the name, such as a city or an old company name. */
+  aliases?: string[];
+  /** Replaces "Use the same username and password as <website>" on the settings page. */
+  signInHint?: string;
+  /** Defaults to "Username". */
+  usernameLabel?: string;
+  /** True when the plugin signs in with a link alone, with no username or password. */
+  noPassword?: boolean;
+  extraField?: ExtraField;
+}
+
+/** A utility whose usage pages Opower runs. */
+export interface OpowerUtility extends UtilityBase {
+  platform?: 'opower';
   /**
    * Sign in and return what Opower needs. Throws AuthError for a refused login, MfaRequired when
    * the person has to enter a code, and ServiceError otherwise.
    */
   login(context: LoginContext): Promise<OpowerSession>;
+}
+
+/** A utility on another platform. */
+export interface SourceUtility extends UtilityBase {
+  platform: Exclude<Platform, 'opower'>;
+  /**
+   * Sign in and return the source to read from. Signs in before returning, so a refused login shows
+   * at once. Throws AuthError for a refused login, MfaRequired for a code, and ServiceError otherwise.
+   */
+  connect(context: SourceContext): Promise<UsageSource>;
+}
+
+export type Utility = OpowerUtility | SourceUtility;
+
+export function platformOf(utility: Utility): Platform {
+  return utility.platform ?? 'opower';
 }

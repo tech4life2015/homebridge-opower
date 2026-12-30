@@ -10,9 +10,7 @@
     "type": "object",
     "required": [
       "name",
-      "utility",
-      "username",
-      "password"
+      "utility"
     ],
     "properties": {
       "name": {
@@ -209,12 +207,12 @@
       "username": {
         "title": "Username",
         "type": "string",
-        "description": "The username you use on your utility's website."
+        "description": "The username or email you use on your utility's website. Not needed for utilities that use a link."
       },
       "password": {
         "title": "Password",
         "type": "string",
-        "description": "Stored in your Homebridge config.json and sent only to your utility's sign-in service.",
+        "description": "Stored in your Homebridge config.json and sent only to your utility's sign-in service. Not needed for utilities that use a link.",
         "x-schema-form": {
           "type": "password"
         }
@@ -226,6 +224,24 @@
         "x-schema-form": {
           "type": "password"
         }
+      },
+      "host": {
+        "title": "SmartHub address",
+        "type": "string",
+        "description": "Only for a co-op that is not in the list: the address you sign in at, ending in .smarthub.coop. Your password is only ever sent there."
+      },
+      "link": {
+        "title": "Usage data link",
+        "type": "string",
+        "description": "Only for utilities that share usage through a link, such as DTE's Green Button link. Treat it like a password.",
+        "x-schema-form": {
+          "type": "password"
+        }
+      },
+      "accountNumber": {
+        "title": "Account number",
+        "type": "string",
+        "description": "Only for utilities that ask for it, such as Salt River Project."
       },
       "refreshHours": {
         "title": "Check for new usage every (hours)",
@@ -262,6 +278,12 @@
       "key": "totpSecret",
       "type": "password"
     },
+    "host",
+    {
+      "key": "link",
+      "type": "password"
+    },
+    "accountNumber",
     {
       "type": "fieldset",
       "title": "Advanced",

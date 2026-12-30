@@ -4,14 +4,14 @@
  */
 import { AuthError, ServiceError } from '../opower/errors.js';
 import { findInScripts, parseForms } from './html.js';
-import type { Utility } from './types.js';
+import type { OpowerUtility } from './types.js';
 
 const BROWSER_PAGE = {
   accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
   'accept-language': 'en-US,en;q=0.5',
 };
 
-export const duquesneLight: Utility = {
+export const duquesneLight: OpowerUtility = {
   id: 'duquesne',
   name: 'Duquesne Light',
   shortName: 'Duquesne Light',
@@ -47,7 +47,7 @@ export const duquesneLight: Utility = {
  */
 const PSE_HEADERS = { 'accept-language': 'en-US,en;q=0.9' };
 
-export const pugetSoundEnergy: Utility = {
+export const pugetSoundEnergy: OpowerUtility = {
   id: 'pse',
   name: 'Puget Sound Energy',
   shortName: 'PSE',
@@ -100,7 +100,7 @@ interface DssDetails {
 }
 
 /** Utilities on Opower's older self-service portal, which take the login on Opower itself. */
-function opowerDss(details: DssDetails): Utility {
+function opowerDss(details: DssDetails): OpowerUtility {
   const { subdomain } = details;
   return {
     id: details.id,

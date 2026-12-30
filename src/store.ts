@@ -82,11 +82,15 @@ export interface LoginParts {
   password: string;
   totpSecret?: string;
   loginData: Record<string, unknown>;
+  /** A co-op address, share link or account number, for utilities that need one. */
+  extra?: string;
 }
 
 function fingerprint(parts: LoginParts, salt: string): string {
-  const { utility, username, password, totpSecret, loginData } = parts;
-  return createHmac('sha256', salt).update(JSON.stringify([utility, username, password, totpSecret ?? '', loginData])).digest('hex');
+  const { utility, username, password, totpSecret, loginData, extra } = parts;
+  // Logins without an extra setting keep the fingerprint they had before it existed.
+  const values = [utility, username, password, totpSecret ?? '', loginData, ...(extra ? [extra] : [])];
+  return createHmac('sha256', salt).update(JSON.stringify(values)).digest('hex');
 }
 
 export async function saveSignIn(directory: string, error: string | null, refused = false, login?: LoginParts): Promise<void> {

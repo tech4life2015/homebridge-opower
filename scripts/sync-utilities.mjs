@@ -5,7 +5,13 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { UTILITIES } from '../dist/utilities/index.js';
 
 const root = new URL('../', import.meta.url);
-const label = (utility) => (utility.tested ? utility.name : `${utility.name} (untested)`);
+// Utilities on the platforms that are new in the beta say so; others say whether anyone has tried them.
+const label = (utility) => {
+  if (utility.platform && utility.platform !== 'opower') {
+    return `${utility.name} (beta)`;
+  }
+  return utility.tested ? utility.name : `${utility.name} (untested)`;
+};
 
 const schemaUrl = new URL('config.schema.json', root);
 const schema = JSON.parse(await readFile(schemaUrl, 'utf8'));

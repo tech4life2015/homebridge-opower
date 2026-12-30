@@ -7,7 +7,7 @@
 import { AuthError, ServiceError } from '../opower/errors.js';
 import type { HttpSession } from '../opower/http.js';
 import { TOTP_STEP_SECONDS, totp } from './totp.js';
-import type { Utility } from './types.js';
+import type { OpowerUtility } from './types.js';
 
 const RETURN_PATH = '/en/accounts-billing/my-account/energy-use';
 const DEVICE_COOKIE = 'CE_DEVICE_ID';
@@ -22,7 +22,7 @@ interface ConEdDetails {
   subdomain: string;
 }
 
-function conEd(details: ConEdDetails, wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))): Utility {
+function conEd(details: ConEdDetails, wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))): OpowerUtility {
   const base = `https://www.${details.hostname}`;
   const api = `${base}/sitecore/api/ssc/ConEdWeb-Foundation-Login-Areas-LoginAPI/User/0`;
   const referer = { referer: `${base}/en/login` };

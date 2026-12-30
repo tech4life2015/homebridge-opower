@@ -7,7 +7,7 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { AuthError, MfaRequired, ServiceError } from '../opower/errors.js';
 import type { HttpSession } from '../opower/http.js';
-import type { MfaHandler, Utility } from './types.js';
+import type { MfaHandler, OpowerUtility } from './types.js';
 
 const SITE = 'https://www.eversource.com';
 const LOGIN_PAGE = `${SITE}/security/account/Login`;
@@ -110,7 +110,7 @@ async function accountIds(http: HttpSession, bearer: Record<string, string>): Pr
   return ids;
 }
 
-export const eversource: Utility = {
+export const eversource: OpowerUtility = {
   id: 'eversource',
   name: 'Eversource',
   shortName: 'Eversource',

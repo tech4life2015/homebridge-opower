@@ -6,7 +6,7 @@
 import { AuthError, ServiceError } from '../opower/errors.js';
 import type { HttpSession } from '../opower/http.js';
 import { parseForms } from './html.js';
-import type { Utility } from './types.js';
+import type { OpowerUtility } from './types.js';
 
 const ACCOUNT_SITE = 'https://myutilities.seattle.gov';
 const LOGIN_SITE = 'https://login.seattle.gov';
@@ -76,7 +76,7 @@ async function cityLogin(http: HttpSession, username: string, password: string, 
   return firstForm(await http.text(session.action, { form: session.hidden }));
 }
 
-export const seattleCityLight: Utility = {
+export const seattleCityLight: OpowerUtility = {
   id: 'scl',
   name: 'Seattle City Light',
   shortName: 'Seattle City Light',

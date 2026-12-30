@@ -5,7 +5,7 @@
  */
 import { AuthError, ServiceError } from '../opower/errors.js';
 import { parseForms } from './html.js';
-import type { Utility } from './types.js';
+import type { OpowerUtility } from './types.js';
 
 const ACCOUNT_SITE = 'https://myaccount.smud.org';
 const IDCS = 'https://idcs-8d184356671642c58ea38b42e6420ed2.identity.oraclecloud.com';
@@ -19,7 +19,7 @@ function input(html: string, name: string): string | undefined {
   return undefined;
 }
 
-export const smud: Utility = {
+export const smud: OpowerUtility = {
   id: 'smud',
   name: 'Sacramento Municipal Utility District',
   shortName: 'SMUD',

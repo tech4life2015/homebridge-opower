@@ -11,7 +11,18 @@
   .usage h2 { font-size: 1.1rem; margin: 0 0 4px; color: inherit; }
   .usage p { color: var(--ink-2); font-size: .85rem; margin: 0 0 12px; }
   .usage .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .usage select#utility { display: block; width: 100%; padding: 8px 10px; font-size: 1rem; margin-bottom: 12px; }
+  .usage .results { max-height: 280px; overflow: auto; border: 1px solid var(--grid); border-radius: 6px; margin-bottom: 8px; }
+  .usage .results button {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0;
+    border-bottom: 1px solid var(--grid); background: var(--surface); color: var(--ink); font-size: .95rem; text-align: left; cursor: pointer;
+  }
+  .usage .results button:last-child { border-bottom: 0; }
+  .usage .results button:hover, .usage .results button:focus-visible { background: var(--grid); }
+  .usage .results .name { flex: 1 1 auto; }
+  .usage .results .platform, .usage #picked-platform { color: var(--ink-2); font-size: .8rem; }
+  .usage .badge { font-size: .75rem; font-weight: 700; color: #8a4b00; border: 1px solid #8a4b00; border-radius: 999px; padding: 1px 8px; }
+  .usage.dark .badge { color: #f0b45c; border-color: #f0b45c; }
+  .usage .picked { flex: 1 1 auto; color: var(--ink); font-size: 1rem; }
   .usage select { background: var(--surface); color: var(--ink); border: 1px solid var(--grid); border-radius: 6px; padding: 5px 8px; font-size: .85rem; }
   .usage .plot { position: relative; }
   .usage svg { display: block; width: 100%; height: 220px; overflow: visible; }
@@ -42,7 +53,7 @@
   .usage .pill { border-radius: 999px; padding: 4px 12px; font-weight: 600; color: #ffffff; background: #1f7a3d; }
   .usage .pill.bad { background: #b3261e; }
   .usage .state button { margin-left: auto; }
-  .usage #login-fields, .usage #matter-steps, .usage #code-fields { margin-top: 12px; }
+  .usage #login-fields, .usage #matter-steps, .usage #code-fields, .usage #search-fields { margin-top: 12px; }
   .usage #code-option { display: block; width: 100%; padding: 8px 10px; font-size: 1rem; margin-bottom: 12px; }
   .usage ol { font-size: .9rem; margin: 0; padding-left: 20px; }
   .usage li { margin-bottom: 4px; }
@@ -53,24 +64,50 @@
   .usage [hidden] { display: none; }
 </style>
 
+<section class="usage" id="beta-note" hidden>
+  <h2>You're using a beta</h2>
+  <p>This test version adds utilities on SmartHub, Smart Meter Texas and MyMeter, plus FPL, DTE and Salt River Project. Utilities marked Beta are new and untested. Your existing setup keeps working as before. Please <a href="https://github.com/tech4life2015/homebridge-opower/blob/main/docs/utilities.md#check-a-utility" target="_blank" rel="noopener noreferrer">tell us how it went</a>, even when everything works, and never post your password.</p>
+</section>
+
+<section class="usage" id="find">
+  <h2>Step 1: Find your utility</h2>
+  <div class="state" id="picked-state" hidden>
+    <span class="picked"><strong id="picked-name"></strong> <span id="picked-platform"></span> <span class="badge" id="picked-beta" hidden>Beta</span></span>
+    <button type="button" class="quiet" id="picked-change">Change</button>
+  </div>
+  <div id="search-fields">
+    <label for="utility-search">Utility or co-op name</label>
+    <input id="utility-search" type="search" autocomplete="off" autocapitalize="none" spellcheck="false"
+      placeholder="Start typing, for example Evergy" aria-controls="utility-list" aria-describedby="utility-count">
+    <div class="results" id="utility-list" role="list"></div>
+    <p id="utility-count" role="status"></p>
+    <p>Don't see yours? <a href="https://github.com/tech4life2015/homebridge-opower/issues/new?template=add-utility.yml" target="_blank" rel="noopener noreferrer">Ask for your utility</a> and say which website you use to see your usage.</p>
+  </div>
+</section>
+
 <section class="usage" id="login">
-  <h2 id="login-title">Step 1: Sign in to your utility</h2>
+  <h2 id="login-title">Step 2: Sign in to your utility</h2>
   <div class="state" id="login-state" hidden>
     <span class="pill" id="login-pill"></span>
     <span id="login-detail"></span>
     <button type="button" class="quiet" id="login-update">Update sign-in</button>
   </div>
   <div id="login-fields">
-    <label for="utility">Utility</label>
-    <select id="utility"><option value="">Choose your utility</option></select>
     <p id="utility-note" hidden></p>
-    <p id="login-hint">Use the same username and password as your utility's website.</p>
-    <label for="username">Username</label>
-    <input id="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <label for="password">Password</label>
-    <div class="reveal">
-      <input id="password" type="password" autocomplete="off">
-      <button type="button" class="quiet" id="reveal" aria-controls="password">Show</button>
+    <p id="login-hint">Choose your utility in step 1 first.</p>
+    <div id="extra-fields" hidden>
+      <label for="extra" id="extra-label"></label>
+      <input id="extra" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <p id="extra-help"></p>
+    </div>
+    <div id="password-fields">
+      <label for="username" id="username-label">Username</label>
+      <input id="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <label for="password">Password</label>
+      <div class="reveal">
+        <input id="password" type="password" autocomplete="off">
+        <button type="button" class="quiet" id="reveal" aria-controls="password">Show</button>
+      </div>
     </div>
     <div id="totp-fields" hidden>
       <label for="totpSecret">Authenticator secret key (only if two-step sign-in is on)</label>
@@ -97,7 +134,7 @@
 </section>
 
 <section class="usage" id="matter">
-  <h2>Step 2: Add the meter to Apple Home</h2>
+  <h2>Step 3: Add the meter to Apple Home</h2>
   <p id="matter-intro">Matter is required. The normal HomeKit code does not work for this plugin.</p>
   <div class="state" role="status"><span class="pill" id="matter-pill"></span><span id="matter-detail"></span></div>
   <button type="button" class="btn btn-primary" id="matter-on" hidden>Turn on Matter</button>
@@ -339,34 +376,95 @@
     $('reveal').textContent = hidden ? 'Show' : 'Hide';
   });
 
-  // The utility decides where the password goes, so the page names it.
+  // One searchable list. Each utility knows its platform, so nobody needs to know which one it uses.
   const utilities = await homebridge.request('/utilities').catch(() => []);
+  const picked = () => utilities.find(({ id }) => id === config.utility);
+  const searchText = (utility) => [utility.name, utility.shortName, utility.platformLabel ?? '', ...utility.aliases].join(' ').toLowerCase();
+  const reportLink = () => Object.assign(document.createElement('a'), {
+    href: 'https://github.com/tech4life2015/homebridge-opower/blob/main/docs/utilities.md#check-a-utility',
+    target: '_blank', rel: 'noopener noreferrer', textContent: 'tell us how it went',
+  });
+
   const showUtility = () => {
-    const utility = utilities.find(({ id }) => id === $('utility').value);
-    $('login-title').textContent = `Step 1: Sign in to ${utility?.name ?? 'your utility'}`;
-    $('login-hint').textContent = `Use the same username and password as ${utility?.website ?? 'your utility\'s website'}.`;
+    const utility = picked();
+    $('picked-state').hidden = !utility;
+    $('search-fields').hidden = Boolean(utility);
+    if (utility) {
+      $('picked-name').textContent = utility.name;
+      $('picked-platform').textContent = utility.platformLabel ? `on ${utility.platformLabel}` : '';
+      $('picked-beta').hidden = !utility.beta;
+    }
+    $('login-title').textContent = `Step 2: Sign in to ${utility?.name ?? 'your utility'}`;
+    $('login-hint').textContent = utility
+      ? utility.signInHint ?? `Use the same ${utility.usernameLabel.toLowerCase()} and password as ${utility.website}.`
+      : 'Choose your utility in step 1 first.';
     $('password-note').textContent = utility?.passwordNote ?? '';
+    $('password-fields').hidden = Boolean(utility?.noPassword);
+    $('username-label').textContent = utility?.usernameLabel ?? 'Username';
+    const field = utility?.extraField;
+    $('extra-fields').hidden = !field;
+    if (field) {
+      $('extra-label').textContent = field.label;
+      $('extra-help').textContent = field.help;
+      $('extra').placeholder = field.placeholder ?? '';
+      $('extra').type = field.secret ? 'password' : 'text';
+      $('extra').value = config[field.key] ?? '';
+    }
     $('utility-note').hidden = !utility || utility.tested;
+    $('utility-note').replaceChildren(...(utility?.beta
+      ? ['Beta: this utility is new in this test version and nobody has reported it working yet. Whether it works or not, please ', reportLink(), '.']
+      : ['Untested: nobody has reported this utility working yet. Whether it works or not, please ', reportLink(), '.']));
     $('totp-fields').hidden = utility?.codes !== 'totp';
     $('code-fields').hidden = utility?.codes !== 'remembered';
-    $('utility-note').replaceChildren(
-      'Untested: nobody has reported this utility working yet. Whether it works or not, please ',
-      Object.assign(document.createElement('a'), {
-        href: 'https://github.com/tech4life2015/homebridge-opower/blob/main/docs/utilities.md#check-a-utility',
-        target: '_blank', rel: 'noopener noreferrer', textContent: 'tell us how it went',
-      }),
-      '.',
-    );
   };
-  for (const utility of utilities) {
-    $('utility').add(new Option(utility.tested ? utility.name : `${utility.name} (untested)`, utility.id));
-  }
-  $('utility').value = config.utility ?? '';
-  $('utility').addEventListener('change', () => {
-    update({ utility: $('utility').value || undefined });
+
+  const pick = (utility) => {
+    // Settings that belong to another utility would only confuse the next sign-in.
+    update({ utility: utility.id, host: undefined, link: undefined, accountNumber: undefined });
+    $('utility-search').value = '';
     showUtility();
+    $('picked-change').focus();
+  };
+
+  const listUtilities = () => {
+    const words = $('utility-search').value.toLowerCase().split(/\s+/).filter(Boolean);
+    const shown = utilities.filter((utility) => words.every((word) => searchText(utility).includes(word)));
+    $('utility-list').replaceChildren(...shown.map((utility) => {
+      const row = Object.assign(document.createElement('button'), { type: 'button' });
+      row.setAttribute('role', 'listitem');
+      const name = Object.assign(document.createElement('span'), { className: 'name', textContent: utility.name });
+      const platform = Object.assign(document.createElement('span'), { className: 'platform', textContent: utility.platformLabel ?? '' });
+      row.append(name, platform);
+      if (utility.beta) {
+        row.append(Object.assign(document.createElement('span'), { className: 'badge', textContent: 'Beta' }));
+      }
+      row.addEventListener('click', () => pick(utility));
+      return row;
+    }));
+    $('utility-list').hidden = shown.length === 0;
+    $('utility-count').textContent = shown.length === 0
+      ? 'No match. Try another spelling, or ask for your utility below.'
+      : words.length > 0 ? `${shown.length} ${shown.length === 1 ? 'match' : 'matches'}` : '';
+  };
+
+  $('utility-search').addEventListener('input', listUtilities);
+  $('picked-change').addEventListener('click', () => {
+    $('picked-state').hidden = true;
+    $('search-fields').hidden = false;
+    listUtilities();
+    $('utility-search').focus();
   });
+  $('extra').addEventListener('input', () => {
+    const field = picked()?.extraField;
+    if (field) {
+      update({ [field.key]: $('extra').value.trim() || undefined });
+    }
+  });
+  listUtilities();
   showUtility();
+
+  const about = await homebridge.request('/about').catch(() => null);
+  $('beta-note').hidden = !about?.version?.includes('-beta');
 
   // Codes: the server signs in with what is typed here, then sends and checks the code.
   const codeStep = (step) => {
@@ -398,6 +496,7 @@
   };
   $('code-start').addEventListener('click', () => codeCall('/code/start', {
     utility: config.utility, username: config.username, password: config.password, totpSecret: config.totpSecret,
+    host: config.host, link: config.link, accountNumber: config.accountNumber,
   }, $('code-start')));
   $('code-send').addEventListener('click', async () => {
     await codeCall('/code/send', { option: $('code-option').value }, $('code-send'));
@@ -407,9 +506,10 @@
   $('login-update').addEventListener('click', () => {
     $('login-fields').hidden = false;
     $('login-update').hidden = true;
-    $('username').focus();
+    (picked()?.noPassword ? $('extra') : $('username')).focus();
   });
-  const lastSignIn = config.utility && config.username && config.password ? await homebridge.request('/sign-in').catch(() => null) : null;
+  const signedInBefore = config.utility && (picked()?.noPassword || (config.username && config.password));
+  const lastSignIn = signedInBefore ? await homebridge.request('/sign-in').catch(() => null) : null;
   if (lastSignIn) {
     showLogin(lastSignIn);
   }

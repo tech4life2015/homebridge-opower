@@ -113,8 +113,11 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
 
   /** What the next sign-in will use, to tell whether a refused login has changed. */
   private async loginParts(): Promise<LoginParts> {
-    const { utility, username, password, totpSecret } = this.config!;
-    return { utility: utility.id, username, password, totpSecret, loginData: await loadLoginData(this.directory, utility.id, username) };
+    const { utility, username, password, totpSecret, host, link, accountNumber } = this.config!;
+    return {
+      utility: utility.id, username, password, totpSecret, extra: host ?? link ?? accountNumber,
+      loginData: await loadLoginData(this.directory, utility.id, username),
+    };
   }
 
   private schedule(delay: number): void {
