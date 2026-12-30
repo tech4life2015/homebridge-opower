@@ -32,20 +32,27 @@ export interface SmokeResult {
   milliseconds: number;
 }
 
-/** Signs that a page is a bot check or block page rather than the utility's own answer. */
+/**
+ * Signs that a page is a bot check or block page rather than the utility's own answer. Many login
+ * pages carry a CAPTCHA widget that only appears when needed, so the bare word counts only on a
+ * refusal (HTTP 403, 429 or 503).
+ */
 const BOT_PAGE = new RegExp([
-  'captcha', 'cf-chl', 'challenge-platform', 'cf_chl_opt', 'Attention Required! \\| Cloudflare', 'Just a moment\\.\\.\\.',
-  '_Incapsula_Resource', 'Incapsula incident', 'px-captcha', 'perimeterx', 'Pardon Our Interruption',
-  'datadome', '_sec/cp_challenge', 'Access Denied</title>', 'errors\\.edgesuite\\.net', 'Request Rejected</title>',
+  'cf-chl', 'challenge-platform', 'cf_chl_opt', 'Attention Required! \\| Cloudflare', '<title>Just a moment\\.\\.\\.',
+  '_Incapsula_Resource', 'Incapsula incident', 'px-captcha', 'Pardon Our Interruption',
+  'captcha-delivery\\.com', '_sec/cp_challenge', 'errors\\.edgesuite\\.net', 'Request Rejected</title>',
   'The requested URL was rejected',
 ].join('|'), 'i');
+const REFUSED_WITH_CAPTCHA = /captcha|Access Denied/i;
 
 const MAX_PEEK = 200_000;
 
 interface Seen {
   visited: string[];
-  /** Why the last bot check or block was suspected, if any was. */
+  /** Why the first bot check or block was suspected, if any was. */
   bot?: string;
+  /** Whether the last reply, the one the sign-in code acted on, looked like a bot check. */
+  lastWasBot: boolean;
 }
 
 /** Wraps fetch to note every address and look at error and HTML replies for bot checks. */
@@ -55,25 +62,27 @@ function watching(fetchImpl: FetchLike, seen: Seen): FetchLike {
     seen.visited.push(`${init.method ?? 'GET'} ${url.host}${describePath(url)}`);
     const response = await fetchImpl(address, init);
     const headers = response.headers;
+    const refused = [403, 429, 503].includes(response.status);
+    let bot: string | undefined;
     if (response.status === 429) {
-      seen.bot = `${url.host} answered HTTP 429 (too many requests)`;
+      bot = `${url.host} answered HTTP 429 (too many requests)`;
     } else if (headers.get('cf-mitigated') === 'challenge') {
-      seen.bot = `${url.host} showed a Cloudflare challenge`;
+      bot = `${url.host} showed a Cloudflare challenge`;
     } else if (headers.has('x-datadome') && response.status === 403) {
-      seen.bot = `${url.host} was blocked by DataDome`;
-    }
-    const type = headers.get('content-type') ?? '';
-    if (!seen.bot && (type.includes('html') || response.status === 403 || response.status === 503)) {
+      bot = `${url.host} was blocked by DataDome`;
+    } else if ((headers.get('content-type') ?? '').includes('html') || refused) {
       try {
         const text = (await response.clone().text()).slice(0, MAX_PEEK);
-        const match = BOT_PAGE.exec(text);
+        const match = BOT_PAGE.exec(text) ?? (refused ? REFUSED_WITH_CAPTCHA.exec(text) : null);
         if (match) {
-          seen.bot = `${url.host} answered HTTP ${response.status} with a bot-check page ("${match[0]}")`;
+          bot = `${url.host} answered HTTP ${response.status} with a bot-check page ("${match[0]}")`;
         }
       } catch {
         // An unreadable body is the sign-in code's business, not a bot check.
       }
     }
+    seen.lastWasBot = bot !== undefined;
+    seen.bot ??= bot;
     return response;
   };
 }
@@ -95,7 +104,7 @@ function hide(text: string, login: { username: string; password: string }): stri
 export async function smokeTestUtility(
   utility: Utility, fetchImpl: FetchLike = fetch, timeoutMs = 120_000, login = madeUpLogin(),
 ): Promise<SmokeResult> {
-  const seen: Seen = { visited: [] };
+  const seen: Seen = { visited: [], lastWasBot: false };
   const http = new HttpSession(watching(fetchImpl, seen));
   const started = Date.now();
   const result = (outcome: SmokeOutcome, detail: string): SmokeResult => ({
@@ -115,22 +124,21 @@ export async function smokeTestUtility(
     }
     return result(seen.bot ? 'blocked' : 'changed', seen.bot ?? 'The sign-in accepted a made-up login, so the plugin cannot tell a wrong password apart');
   } catch (error) {
+    const message = (error as Error).message ?? String(error);
+    if (error instanceof MfaRequired || error instanceof AuthError) {
+      // A refusal read from a bot-check page is not the utility refusing the login.
+      if (seen.lastWasBot) {
+        return result('blocked', `${seen.bot}. The plugin read it as: ${message}`);
+      }
+      return result('healthy', error instanceof MfaRequired ? `Asked for a sign-in code: ${message}` : `Refused the made-up login: ${message}`);
+    }
     if (seen.bot) {
-      return result('blocked', seen.bot);
-    }
-    if (error instanceof MfaRequired) {
-      return result('healthy', `Asked for a sign-in code: ${error.message}`);
-    }
-    if (error instanceof AuthError) {
-      return result('healthy', `Refused the made-up login: ${error.message}`);
+      return result('blocked', `${seen.bot}. The sign-in then stopped with: ${message}`);
     }
     if (error instanceof ServiceError) {
-      if (error.message.startsWith('Could not reach')) {
-        return result('unreachable', error.message);
-      }
-      return result('changed', error.message);
+      return result(message.startsWith('Could not reach') ? 'unreachable' : 'changed', message);
     }
-    return result('changed', `The sign-in code failed with ${(error as Error).name ?? 'an error'}: ${(error as Error).message ?? String(error)}`);
+    return result('changed', `The sign-in code failed with ${(error as Error).name ?? 'an error'}: ${message}`);
   } finally {
     clearTimeout(timer);
   }

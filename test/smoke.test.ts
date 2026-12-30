@@ -63,6 +63,35 @@ describe('smokeTestUtility', () => {
     expect(result.outcome).toBe('blocked');
   });
 
+  it('calls a refusal page that mentions a CAPTCHA blocked', async () => {
+    const fetchImpl = answer(() => new Response('<html><body>Please complete the captcha</body></html>', { status: 403, headers: { 'content-type': 'text/html' } }));
+    const result = await smokeTestUtility(bwp, fetchImpl, 5_000, login);
+    expect(result.outcome).toBe('blocked');
+    expect(result.detail).toContain('rejected this username or password');
+  });
+
+  it('ignores a CAPTCHA widget on a page that answered normally', async () => {
+    const result = await smokeTestUtility(fake(async ({ http }) => {
+      await http.text('https://login.example.com/');
+      throw new AuthError('Fake rejected this username or password');
+    }), answer(() => new Response('<script src="https://www.google.com/recaptcha/api.js"></script><div class="g-recaptcha"></div>', { headers: { 'content-type': 'text/html' } })), 5_000, login);
+    expect(result.outcome).toBe('healthy');
+  });
+
+  it('keeps the plugin\'s own error when a bot check came first', async () => {
+    let calls = 0;
+    const fetchImpl: FetchLike = async () => (calls++ === 0
+      ? new Response('<title>Just a moment...</title>', { status: 403, headers: { 'content-type': 'text/html' } })
+      : new Response('', { status: 404 }));
+    const result = await smokeTestUtility(fake(async ({ http }) => {
+      await http.request('https://login.example.com/', { allowErrors: true });
+      await http.text('https://login.example.com/next');
+      throw new Error('not reached');
+    }), fetchImpl, 5_000, login);
+    expect(result.outcome).toBe('blocked');
+    expect(result.detail).toContain('HTTP 404');
+  });
+
   it('calls a rate limit blocked', async () => {
     const result = await smokeTestUtility(bwp, answer(() => new Response('', { status: 429 })), 5_000, login);
     expect(result.outcome).toBe('blocked');
