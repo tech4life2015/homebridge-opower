@@ -9,15 +9,16 @@ import { pge } from './pge.js';
 import { seattleCityLight } from './seattle.js';
 import { duquesneLight, lafayetteUtilities, pugetSoundEnergy, smeco } from './simple.js';
 import { smud } from './smud.js';
-import type { Utility } from './types.js';
+import type { OpowerUtility, Utility } from './types.js';
 
-export type { LoginData, MfaHandler, OpowerSession, Utility } from './types.js';
+export type { LoginData, MfaHandler, OpowerSession, OpowerUtility, SourceUtility, Utility } from './types.js';
+export { PLATFORM_LABELS, platformOf } from './types.js';
 
 /**
  * Every supported utility, in the order the settings page lists them. Gas-only utilities are left
  * out because Apple Home's Energy view shows electricity only.
  */
-const ALL: Utility[] = [
+const OPOWER: OpowerUtility[] = [
   evergy,
   duquesneLight,
   pugetSoundEnergy,
@@ -53,6 +54,11 @@ const ALL: Utility[] = [
     timeZone: 'America/New_York', subdomain: 'rienergy', utilityCode: 'ngri',
   }),
 ];
+
+/** Utilities on other platforms. Each stays marked as a beta in the settings until it has testers. */
+const OTHERS: Utility[] = [];
+
+const ALL: Utility[] = [...OPOWER, ...OTHERS];
 
 /** Sorted by name for the settings page. */
 export const UTILITIES: readonly Utility[] = [...ALL].sort((a, b) => a.name.localeCompare(b.name));

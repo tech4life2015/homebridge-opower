@@ -2,14 +2,21 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.4.0-beta.1
 
+A test version. Only people who pick it get it, and the settings you have keep working.
+
+- A new settings page: find your utility in one searchable list, then sign in. You no longer need to know which company runs your utility's usage pages; the plugin works that out from the utility you pick.
+- Utilities that are new in this beta have a Beta badge until someone reports them working.
+
+## 0.3.2
+
+- Puget Sound Energy: sign-in no longer stops at PSE's error page. PSE's site turned the plugin away before it could send your login. The plugin now asks for PSE's pages the way a web browser does. PSE is still marked untested until a PSE customer confirms usage shows up, so please report how it goes.
 - You can now try new features early. Beta versions, like `0.4.0-beta.1`, can be picked from the plugin's version list in the Homebridge UI, or installed with `npm install -g homebridge-opower@beta`. Betas never install on their own, so everyone else stays on the stable release, and you can switch back the same way. See [Try a beta](README.md#try-a-beta).
 
 ## 0.3.1
 
-- Fix, Pepco, Delmarva Power and Atlantic City Electric: their sign-in now starts on Exelon's own site, secure.exeloncorp.com, which the plugin's address check refused, so every sign-in stopped with "sign-in moved to an unexpected site". The check now accepts Exelon's domain too, and still refuses any other site. Found by the new smoke test.
-- New for contributors: `npm run smoke-logins` tries each utility's sign-in once with a made-up login and reports whether it still answers the way the plugin expects (`healthy`, `changed`, `unreachable` or `blocked`). It catches a utility that moved or changed its sign-in, without anyone's account. It can't show that usage downloads work, which needs a real account. It runs only by hand, from a terminal or the new manual **Smoke test sign-ins** workflow on GitHub, never in the tests or the Build workflow. Nothing changes in the plugin you install. See [Smoke test the sign-ins](docs/utilities.md#smoke-test-the-sign-ins).
+- Pepco, Delmarva Power and Atlantic City Electric: signing in works again. These utilities moved their sign-in to Exelon's own site, and every sign-in stopped with "sign-in moved to an unexpected site". The plugin now accepts Exelon's sign-in site, and still refuses any other.
 
 ## 0.3.0
 

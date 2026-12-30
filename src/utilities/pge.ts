@@ -5,7 +5,7 @@
  */
 import { AuthError, MfaRequired, ServiceError } from '../opower/errors.js';
 import type { HttpSession } from '../opower/http.js';
-import type { MfaHandler, Utility } from './types.js';
+import type { MfaHandler, OpowerUtility } from './types.js';
 
 const SITE = 'https://myaccount.pge.com';
 
@@ -110,7 +110,7 @@ function codeHandler(http: HttpSession, password: string, challenge: Json): MfaH
   };
 }
 
-export const pge: Utility = {
+export const pge: OpowerUtility = {
   id: 'pge',
   name: 'Pacific Gas and Electric',
   shortName: 'PG&E',

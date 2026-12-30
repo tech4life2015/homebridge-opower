@@ -5,8 +5,9 @@ import { HomebridgePluginUiServer } from '@homebridge/plugin-ui-utils';
 
 import { CodeEntry } from '../dist/codeEntry.js';
 import { DATA_DIRECTORY, PLATFORM_NAME, PLUGIN_NAME } from '../dist/settings.js';
+import { isBetaPlatform } from '../dist/sources/index.js';
 import { AccountStore, loadSignIn } from '../dist/store.js';
-import { UTILITIES } from '../dist/utilities/index.js';
+import { PLATFORM_LABELS, platformOf, UTILITIES } from '../dist/utilities/index.js';
 
 /** Backs the settings page: lists utilities and shows saved usage and the Matter setup. */
 class OpowerUiServer extends HomebridgePluginUiServer {
@@ -14,6 +15,7 @@ class OpowerUiServer extends HomebridgePluginUiServer {
     super();
     this.codes = new CodeEntry(join(this.homebridgeStoragePath, DATA_DIRECTORY));
     this.onRequest('/utilities', () => this.utilities());
+    this.onRequest('/about', () => this.about());
     // Sign-in codes: start a sign-in, send the code where the person picks, then enter it.
     this.onRequest('/code/start', (login) => this.codes.start(login ?? {}));
     this.onRequest('/code/send', ({ option } = {}) => this.codes.send(String(option ?? '')));
@@ -57,7 +59,24 @@ class OpowerUiServer extends HomebridgePluginUiServer {
   }
 
   utilities() {
-    return UTILITIES.map(({ id, name, website, tested, passwordNote, codes }) => ({ id, name, website, tested, passwordNote, codes: codes ?? 'none' }));
+    return UTILITIES.map((utility) => {
+      const { id, name, shortName, website, tested, passwordNote, codes, aliases, signInHint, usernameLabel, noPassword, extraField } = utility;
+      return {
+        id, name, shortName, website, tested, passwordNote, codes: codes ?? 'none', aliases: aliases ?? [], signInHint,
+        usernameLabel: usernameLabel ?? 'Username', noPassword: Boolean(noPassword),
+        platformLabel: PLATFORM_LABELS[platformOf(utility)] ?? null, beta: isBetaPlatform(utility),
+        // The pattern stays on the server: the plugin checks the value again before using it.
+        extraField: extraField && {
+          key: extraField.key, label: extraField.label, help: extraField.help, placeholder: extraField.placeholder, secret: Boolean(extraField.secret),
+        },
+      };
+    });
+  }
+
+  /** The installed version, so the page can say when it is a beta. */
+  async about() {
+    const { version } = JSON.parse(await readFile(join(import.meta.dirname, '..', 'package.json'), 'utf8'));
+    return { version };
   }
 
   async signIn() {

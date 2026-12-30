@@ -3,6 +3,7 @@ import type { PlatformConfig } from 'homebridge';
 import { parseConfig } from './config.js';
 import { AuthError, MfaRequired } from './opower/errors.js';
 import { HttpSession, type FetchLike } from './opower/http.js';
+import { openSource, sourceContext } from './sources/index.js';
 import { loadLoginData, saveLoginData, saveSignIn } from './store.js';
 import type { MfaHandler } from './utilities/index.js';
 
@@ -29,9 +30,7 @@ export class CodeEntry {
     const loginData = await loadLoginData(this.directory, config.utility.id, config.username);
     const before = JSON.stringify(loginData);
     try {
-      await config.utility.login({
-        http: new HttpSession(this.fetchImpl), username: config.username, password: config.password, loginData, totpSecret: config.totpSecret,
-      });
+      await openSource(config.utility, sourceContext(config, new HttpSession(this.fetchImpl), loginData));
     } catch (error) {
       if (error instanceof MfaRequired) {
         this.pending = { handler: error.handler, utility: config.utility.id, username: config.username };

@@ -5,7 +5,7 @@
  */
 import { AuthError, ServiceError } from '../opower/errors.js';
 import { attributes, decodeEntities } from './html.js';
-import type { Utility } from './types.js';
+import type { OpowerUtility } from './types.js';
 
 /** AEP issues the Opower token a moment after sign-in, so its token page can answer empty at first. */
 const TOKEN_ATTEMPTS = 5;
@@ -39,7 +39,7 @@ function loginFields(html: string, username: string, password: string): { fields
   return { fields, found };
 }
 
-function aep(details: AepDetails, wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))): Utility {
+function aep(details: AepDetails, wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))): OpowerUtility {
   const site = `https://www.${details.hostname}`;
   return {
     id: details.id,
@@ -87,7 +87,7 @@ function aep(details: AepDetails, wait = (ms: number) => new Promise((resolve) =
   };
 }
 
-export const aepUtilities: Utility[] = [
+export const aepUtilities: OpowerUtility[] = [
   { id: 'aepohio', name: 'AEP Ohio', shortName: 'AEP Ohio', hostname: 'aepohio.com', timeZone: 'America/New_York' },
   { id: 'aeptexas', name: 'AEP Texas', shortName: 'AEP Texas', hostname: 'aeptexas.com', timeZone: 'America/Chicago' },
   {
@@ -110,6 +110,6 @@ export const aepUtilities: Utility[] = [
 ].map((details) => aep(details));
 
 /** For tests: the same sign-in without the waits. */
-export function aepForTest(hostname: string): Utility {
+export function aepForTest(hostname: string): OpowerUtility {
   return aep({ id: 'test', name: 'Test', shortName: 'Test', hostname, timeZone: 'America/New_York' }, async () => undefined);
 }

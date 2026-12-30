@@ -6,7 +6,7 @@
  */
 import { AuthError, ServiceError } from '../opower/errors.js';
 import type { HttpSession } from '../opower/http.js';
-import type { OpowerSession, Utility } from './types.js';
+import type { OpowerSession, OpowerUtility } from './types.js';
 
 const SITE = 'https://www.evergy.com';
 /** The only service that may receive the password. */
@@ -181,7 +181,7 @@ async function login(http: HttpSession, username: string, password: string): Pro
   return { token, subdomain, utilityCode: subdomain };
 }
 
-export const evergy: Utility = {
+export const evergy: OpowerUtility = {
   id: 'evergy',
   name: 'Evergy',
   shortName: 'Evergy',

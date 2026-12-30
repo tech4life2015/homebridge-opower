@@ -1,7 +1,7 @@
 import type { OpowerConfig } from './config.js';
-import { OpowerClient } from './opower/client.js';
 import { CodeNeededError, MfaRequired } from './opower/errors.js';
 import { HttpSession, type FetchLike } from './opower/http.js';
+import { openSource, sourceContext } from './sources/index.js';
 import { AccountStore, loadLoginData, saveLoginData } from './store.js';
 import { LocalTime } from './time.js';
 
@@ -11,7 +11,7 @@ export interface CollectorLog {
   debug(message: string): void;
 }
 
-/** Sign in once, fetch what is new for every electric account, and save it. */
+/** Sign in once, fetch what is new for every electric account, and save it. Works the same for every platform. */
 export async function collect(
   config: OpowerConfig,
   known: AccountStore[],
@@ -27,9 +27,9 @@ export async function collect(
   const http = new HttpSession(fetchImpl);
   const loginData = await loadLoginData(directory, utility.id, config.username);
   const before = JSON.stringify(loginData);
-  let session;
+  let client;
   try {
-    session = await utility.login({ http, username: config.username, password: config.password, loginData, totpSecret: config.totpSecret });
+    client = await openSource(utility, { ...sourceContext(config, http, loginData), time });
   } catch (error) {
     if (error instanceof MfaRequired) {
       throw new CodeNeededError(`${utility.shortName} wants a sign-in code. Open the plugin settings and select Send code`, error.handler);
@@ -41,7 +41,6 @@ export async function collect(
     await saveLoginData(directory, utility.id, config.username, loginData)
       .catch((error) => log.warn(`Could not save the sign-in data, so the next sign-in may ask for a code again: ${(error as Error).message}`));
   }
-  const client = new OpowerClient(http, session, time);
   const accounts = await client.getAccounts();
   log.debug(`Signed in; ${accounts.length} electric account(s)`);
 
@@ -57,7 +56,9 @@ export async function collect(
       log.info(`Account ending ${account.label}: the saved history was shorter than the meter's total, so the meter carries on from ${shown.toFixed(1)} kWh`);
     }
     try {
-      store.setForecast(await client.getForecast(account));
+      if (client.getForecast) {
+        store.setForecast(await client.getForecast(account));
+      }
     } catch (error) {
       // Optional: keep the previous forecast rather than losing the usage just fetched.
       log.debug(`Bill forecast unavailable: ${(error as Error).message}`);
