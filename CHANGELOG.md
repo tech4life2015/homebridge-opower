@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.3.2
+
+- Fix, Puget Sound Energy: sign-in never got past PSE's login page, because PSE's site turned the plugin away with an error page. The plugin now asks for PSE's pages the way a web browser does, so the sign-in can go through. PSE is still marked untested until a PSE customer confirms it works, so please report how it goes.
+
 ## 0.3.1
 
 - Fix, Pepco, Delmarva Power and Atlantic City Electric: their sign-in now starts on Exelon's own site, secure.exeloncorp.com, which the plugin's address check refused, so every sign-in stopped with "sign-in moved to an unexpected site". The check now accepts Exelon's domain too, and still refuses any other site. Found by the new smoke test.

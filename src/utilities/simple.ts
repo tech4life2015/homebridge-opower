@@ -41,6 +41,12 @@ export const duquesneLight: Utility = {
   },
 };
 
+/**
+ * PSE's site sends any request whose Accept-Language is "*" to its error page. Node's fetch adds
+ * exactly that when a request names no language, so every PSE request names one.
+ */
+const PSE_HEADERS = { 'accept-language': 'en-US,en;q=0.9' };
+
 export const pugetSoundEnergy: Utility = {
   id: 'pse',
   name: 'Puget Sound Energy',
@@ -50,7 +56,7 @@ export const pugetSoundEnergy: Utility = {
   tested: false,
   passwordNote: 'Sent only to pse.com.',
   async login({ http, username, password }) {
-    const loginPage = await http.text('https://www.pse.com/en/login');
+    const loginPage = await http.text('https://www.pse.com/en/login', { headers: PSE_HEADERS });
     const verification = parseForms(loginPage)
       .map((form) => form.inputs.__RequestVerificationToken)
       .find((value) => value);
@@ -68,13 +74,14 @@ export const pugetSoundEnergy: Utility = {
         Password: password,
         RememberMe: 'true',
       },
+      headers: PSE_HEADERS,
     });
     await signIn.body?.cancel();
-    const accounts = await http.text('https://www.pse.com/api/AccountSelector/GetContractAccountJson');
+    const accounts = await http.text('https://www.pse.com/api/AccountSelector/GetContractAccountJson', { headers: PSE_HEADERS });
     if (accounts.trim().length === 0) {
       throw new AuthError('PSE rejected this username or password');
     }
-    const page = await http.text('https://www.pse.com/en/account-and-billing/my-usage/view-my-usage');
+    const page = await http.text('https://www.pse.com/en/account-and-billing/my-usage/view-my-usage', { headers: PSE_HEADERS });
     const token = findInScripts(page, /var accessToken\s+=\s+["']([^"']+)["']/)?.[1];
     if (!token) {
       throw new ServiceError('The PSE usage page has changed (usage-data token not found)');

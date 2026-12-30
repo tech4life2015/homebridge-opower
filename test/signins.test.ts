@@ -105,6 +105,43 @@ describe('Duquesne Light', () => {
   });
 });
 
+describe('Puget Sound Energy', () => {
+  it('names a language on every request, since PSE sends "*" to its error page', async () => {
+    const languages: (string | null)[] = [];
+    const errorPage = () => html('Object moved', { status: 302, headers: { location: '/servererrorpage?aspxerrorpath=/login' } });
+    const fake = web([
+      (url, _body, headers) => {
+        if (url.host !== 'www.pse.com') {
+          return undefined;
+        }
+        languages.push(headers.get('accept-language'));
+        const language = headers.get('accept-language');
+        if (!language || language === '*') {
+          return url.pathname === '/servererrorpage' ? html('error', { status: 500 }) : errorPage();
+        }
+        return undefined;
+      },
+      (url) => (url.href === 'https://www.pse.com/en/login'
+        ? html('<form><input name="__RequestVerificationToken" type="hidden" value="form-token"></form>') : undefined),
+      (url, body) => (url.href === 'https://www.pse.com/api/pseauthentication/AsyncSignIn'
+        ? (body.includes('Password=s3cret-pw') && body.includes('__RequestVerificationToken=form-token')
+          ? json({}, { headers: { 'set-cookie': 'pse-session=ok; Path=/; Secure' } }) : json({}))
+        : undefined),
+      (url, _body, headers) => (url.href === 'https://www.pse.com/api/AccountSelector/GetContractAccountJson'
+        ? html(headers.get('cookie')?.includes('pse-session=ok') ? '[{"ContractAccount":"1"}]' : '') : undefined),
+      (url) => (url.href === 'https://www.pse.com/en/account-and-billing/my-usage/view-my-usage'
+        ? html('<script>var accessToken = "pse-token";</script>') : undefined),
+      opower('pse.opower.com', (headers) => headers.get('authorization') === 'Bearer pse-token', { zone: 'America/Los_Angeles' }),
+    ]);
+    const [store] = await collect(configFor('pse'), [], directory, log, fake.fetch, NOW);
+    expect(store!.latestCompleteDay()?.kwh).toBe(24);
+    expect(languages.length).toBeGreaterThanOrEqual(4);
+    expect(languages.every((language) => language && language !== '*')).toBe(true);
+    expect(fake.hostsWith('s3cret-pw')).toEqual(['www.pse.com']);
+    await expect(collect(configFor('pse', { password: 'wrong' }), [], directory, log, fake.fetch, NOW)).rejects.toThrow(AuthError);
+  });
+});
+
 describe('older Opower self-service portals', () => {
   it('signs in on Opower, names the account in each request, and falls back to the service list', async () => {
     const fake = web([
