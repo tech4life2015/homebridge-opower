@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## 0.2.3
+## 0.3.0
 
 Fixes from a code and security review.
 
