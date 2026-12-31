@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.3.3
+
+- Build tools: a newer glob, for a low-severity advisory (GHSA-w4g8-mp59-hhc3), along with small updates to rimraf and typescript-eslint. These are only used to build and test, not in the plugin you install, so nothing changes in how the plugin works.
+
 ## 0.3.2
 
 - Puget Sound Energy: sign-in no longer stops at PSE's error page. PSE's site turned the plugin away before it could send your login. The plugin now asks for PSE's pages the way a web browser does. PSE is still marked untested until a PSE customer confirms usage shows up, so please report how it goes.
