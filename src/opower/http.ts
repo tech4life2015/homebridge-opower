@@ -38,6 +38,8 @@ export class HttpSession {
   lastUrl = '';
   /** Every address the last request visited, the redirects first and lastUrl at the end. */
   lastChain: string[] = [];
+  /** Told the method, address and status of every request, for a sign-in report. Never the body or headers. */
+  onExchange?: (method: string, url: URL, status?: number, error?: string) => void;
 
   constructor(private readonly fetchImpl: FetchLike = fetch) {}
 
@@ -138,8 +140,10 @@ export class HttpSession {
       });
     } catch (error) {
       const cause = (error as { cause?: { code?: string } }).cause?.code;
+      this.onExchange?.(method, url, undefined, cause ?? 'no answer');
       throw new ServiceError(`Could not reach ${url.host}: ${cause ?? (error as Error).message}`);
     }
+    this.onExchange?.(method, url, response.status);
     for (const value of response.headers.getSetCookie()) {
       await this.jar.setCookie(value, url.href, { ignoreError: true });
     }

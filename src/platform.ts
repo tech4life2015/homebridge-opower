@@ -6,6 +6,7 @@ import { collect } from './collector.js';
 import { importEvergyHistory } from './evergyImport.js';
 import { parseConfig, type OpowerConfig } from './config.js';
 import { MatterMeters } from './meter.js';
+import { buildReport, loginSecrets, SignInTrace } from './report.js';
 import { AuthError } from './opower/errors.js';
 import { DATA_DIRECTORY, PLATFORM_NAME, PLUGIN_NAME, UNTESTED_REPORTS } from './settings.js';
 import { AccountStore, loadLoginData, loadSignIn, sameRefusedLogin, saveSignIn, type LoginParts } from './store.js';
@@ -50,7 +51,7 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
       log.info(`Using ${utility.name}`);
     } else {
       log.warn(`Using ${utility.name}, which nobody has reported working yet. ` +
-        `Please tell us whether it works: ${UNTESTED_REPORTS}`);
+        `Once it signs in, the plugin's settings page lets you tell others whether it works: ${UNTESTED_REPORTS}`);
     }
     api.on('didFinishLaunching', () => {
       this.start().catch((error) => log.error('Could not start:', (error as Error).message));
@@ -129,17 +130,21 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
   private async poll(): Promise<void> {
     const interval = this.config!.refreshHours * HOUR;
     const login = await this.loginParts();
+    const trace = new SignInTrace();
+    const lastGood = this.lastGood();
     try {
-      const stores = await collect(this.config!, this.known, this.directory, this.log, undefined, undefined, (id) => this.matter!.shownKwh(id));
+      const stores = await collect(this.config!, this.known, this.directory, this.log, undefined, undefined, (id) => this.matter!.shownKwh(id), trace);
       this.known = [...stores, ...this.known.filter((store) => !stores.includes(store))];
       this.failures = 0;
       if (stores.length === 0) {
         this.log.warn(`Signed in, but this ${this.config!.utility.shortName} login has no electric accounts`);
       }
+      trace.checkUsage(stores);
       this.schedule(interval);
-      await this.recordSignIn();
+      await this.recordSignIn(undefined, undefined, trace, lastGood);
     } catch (error) {
-      await this.recordSignIn(error as Error, login);
+      await this.recordSignIn(error as Error, login, trace, lastGood);
+      this.log.info('A problem report with personal details removed is ready on the plugin\'s settings page, if you\'d like to send one.');
       if (error instanceof AuthError) {
         // Repeating a bad sign-in could lock the account, so wait for a restart.
         this.paused = true;
@@ -154,8 +159,18 @@ export class OpowerPlatform implements DynamicPlatformPlugin {
     await this.publish();
   }
 
-  private async recordSignIn(error?: Error, login?: LoginParts): Promise<void> {
-    await saveSignIn(this.directory, error?.message ?? null, error instanceof AuthError, login)
+  /** When usage last came through, so a report can say when it stopped. */
+  private lastGood(): number | undefined {
+    const times = this.known.filter((store) => store.active).map((store) => store.lastSuccess).filter((time) => time > 0);
+    return times.length > 0 ? Math.max(...times) : undefined;
+  }
+
+  private async recordSignIn(error?: Error, login?: LoginParts, trace?: SignInTrace, lastGood?: number): Promise<void> {
+    const report = trace && buildReport({
+      utility: this.config!.utility, trace, found: 'update', error, secrets: loginSecrets(this.config!),
+      homebridge: this.api.serverVersion, lastGood,
+    });
+    await saveSignIn(this.directory, error?.message ?? null, error instanceof AuthError, login, report)
       .catch((reason) => this.log.warn('Could not save the sign-in result for the settings page:', (reason as Error).message));
   }
 

@@ -2,6 +2,16 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.4.0-beta.2
+
+A test version. Only people who pick it get it, and the settings you have keep working.
+
+- **Save and connect:** the settings page can now save your login and sign in right away, so you know straight away whether it works, without restarting Homebridge first.
+- **Tell others it works:** after you connect to a utility that nobody has confirmed yet, the settings page offers to let others know it works. It's offered once per utility, and utilities that others have already confirmed don't ask.
+- **Report a problem in a couple of taps:** when a sign-in fails, or usage stops coming through later on, the settings page explains what happened and offers a problem report with the details needed to fix it. This works for every utility.
+- **You see everything before it's sent:** each report shows exactly what it holds, with your username, email, password, cookies, sign-in tokens, account and meter numbers, and address already removed. You can add a note, then open it on GitHub and submit it yourself. Nothing is sent from Homebridge.
+- When updates stop working, the Homebridge log now says that a report is ready on the settings page.
+
 ## 0.4.0-beta.1
 
 A test version. Only people who pick it get it, and the settings you have keep working.

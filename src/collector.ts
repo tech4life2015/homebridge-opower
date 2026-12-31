@@ -1,6 +1,7 @@
 import type { OpowerConfig } from './config.js';
 import { CodeNeededError, MfaRequired } from './opower/errors.js';
 import { HttpSession, type FetchLike } from './opower/http.js';
+import type { SignInTrace } from './report.js';
 import { openSource, sourceContext } from './sources/index.js';
 import { AccountStore, loadLoginData, saveLoginData } from './store.js';
 import { LocalTime } from './time.js';
@@ -21,10 +22,14 @@ export async function collect(
   now = Math.floor(Date.now() / 1000),
   /** What Apple Home was last shown for an account, in kWh, so the meter never runs backwards. */
   shownKwh: (id: string) => number | undefined = () => undefined,
+  /** Follows the steps for a sign-in report. */
+  trace?: SignInTrace,
 ): Promise<AccountStore[]> {
   const { utility } = config;
   const time = new LocalTime(utility.timeZone);
   const http = new HttpSession(fetchImpl);
+  http.onExchange = trace?.request;
+  trace?.stage('signin');
   const loginData = await loadLoginData(directory, utility.id, config.username);
   const before = JSON.stringify(loginData);
   let client;
@@ -41,8 +46,18 @@ export async function collect(
     await saveLoginData(directory, utility.id, config.username, loginData)
       .catch((error) => log.warn(`Could not save the sign-in data, so the next sign-in may ask for a code again: ${(error as Error).message}`));
   }
+  trace?.pass();
+  trace?.stage('meters');
   const accounts = await client.getAccounts();
   log.debug(`Signed in; ${accounts.length} electric account(s)`);
+  if (accounts.length > 0) {
+    trace?.pass(`${accounts.length} electric`);
+  } else {
+    trace?.fail('no electric account on this login');
+  }
+  if (accounts.length > 0) {
+    trace?.stage('usage');
+  }
 
   const today = time.date(now);
   const stores: AccountStore[] = [];
@@ -50,6 +65,9 @@ export async function collect(
     const store = known.find((item) => item.account.uuid === account.uuid) ?? AccountStore.create(directory, account, utility.timeZone);
     const from = store.nextFetchStart(today, config.historyDays);
     const { reads, complete } = await client.getReads(account, from, today);
+    if (trace) {
+      trace.readings += reads.length;
+    }
     store.update(account, reads, { from, today, historyDays: config.historyDays, complete, now });
     const shown = shownKwh(store.id);
     if (shown !== undefined && store.carryOver(shown)) {
@@ -70,6 +88,9 @@ export async function collect(
     log.info(day
       ? `Account ending ${account.label}: ${day.kwh.toFixed(1)} kWh on ${day.date}, the latest complete day`
       : `Account ending ${account.label}: no complete day of usage published yet`);
+  }
+  if (accounts.length > 0) {
+    trace?.pass(`${trace.readings} readings`);
   }
   for (const store of known) {
     if (!stores.includes(store) && store.active) {

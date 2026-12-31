@@ -172,7 +172,7 @@ The Energy view shows the meter as **All Home**, in watts. That is your average 
 
 ## Privacy
 
-Your username and password stay in your Homebridge `config.json` and go only to your utility's sign-in service. What a utility returns after a sign-in code, so the next sign-in can skip it, is kept in the plugin's folder, readable only by Homebridge. Before the password is sent, the plugin checks that the address belongs to your utility or its sign-in service, and error messages leave out account numbers and session details. Usage goes from Opower, or your utility's own site, to your Homebridge server. The plugin sends nothing anywhere else. A DTE usage data link is stored like a password and only ever opened at DTE's own address.
+Your username and password stay in your Homebridge `config.json` and go only to your utility's sign-in service. What a utility returns after a sign-in code, so the next sign-in can skip it, is kept in the plugin's folder, readable only by Homebridge. Before the password is sent, the plugin checks that the address belongs to your utility or its sign-in service, and error messages leave out account numbers and session details. Usage goes from Opower, or your utility's own site, to your Homebridge server. The plugin sends nothing anywhere else. In the beta, the settings page can prepare a report of how a sign-in went; it removes your login, account and meter numbers and address first, shows you the whole report, and only opens it on GitHub for you to submit yourself. A DTE usage data link is stored like a password and only ever opened at DTE's own address.
 
 ## Help
 
@@ -180,7 +180,7 @@ Your username and password stay in your Homebridge `config.json` and go only to 
 - [Troubleshooting](docs/troubleshooting.md)
 - [Utilities](docs/utilities.md)
 - [How it works](docs/how-it-works.md)
-- [Check a utility and report how it went](docs/utilities.md#check-a-utility)
+- [Check a utility and report how it went](docs/utilities.md#check-a-utility). In the beta, the settings page offers these reports itself.
 - [Contributing and releases](CONTRIBUTING.md), including how betas are published
 - [Report a problem](https://github.com/tech4life2015/homebridge-opower/issues/new/choose)
 
