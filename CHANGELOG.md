@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.4.0-beta.3
+
+A test version. Only people who pick it get it, and the settings you have keep working.
+
+- Build tools: a newer glob, for a low-severity advisory (GHSA-w4g8-mp59-hhc3), along with small updates to rimraf and typescript-eslint. These are only used to build and test, not in the plugin you install, so nothing changes in how the plugin works.
+
 ## 0.4.0-beta.2
 
 A test version. Only people who pick it get it, and the settings you have keep working.
