@@ -3,6 +3,7 @@ import { mkdir, open, readdir, readFile, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { Account, BillForecast, UsageRead } from './opower/client.js';
+import type { SignInReport } from './report.js';
 import { addDays, LocalTime } from './time.js';
 
 const VERSION = 1;
@@ -71,6 +72,8 @@ export interface SignInResult {
   refused: boolean;
   /** For a refused login: a salted fingerprint of what was tried, so a restart can tell whether anything changed. */
   login?: { salt: string; hash: string };
+  /** What the settings page can offer to send, with personal details already removed. */
+  report?: SignInReport;
 }
 
 const SIGN_IN_FILE = 'sign-in.json';
@@ -93,8 +96,10 @@ function fingerprint(parts: LoginParts, salt: string): string {
   return createHmac('sha256', salt).update(JSON.stringify(values)).digest('hex');
 }
 
-export async function saveSignIn(directory: string, error: string | null, refused = false, login?: LoginParts): Promise<void> {
-  const result: SignInResult = { time: Math.floor(Date.now() / 1000), error, refused };
+export async function saveSignIn(
+  directory: string, error: string | null, refused = false, login?: LoginParts, report?: SignInReport,
+): Promise<void> {
+  const result: SignInResult = { time: Math.floor(Date.now() / 1000), error, refused, ...(report ? { report } : {}) };
   if (refused && login) {
     const salt = randomBytes(16).toString('hex');
     result.login = { salt, hash: fingerprint(login, salt) };
@@ -115,6 +120,25 @@ export async function loadSignIn(directory: string): Promise<SignInResult | unde
   } catch {
     return undefined;
   }
+}
+
+const REPORTS_FILE = 'reports.json';
+
+/** Utilities whose "let others know it works" offer someone already sent or turned down. */
+export async function loadHiddenOffers(directory: string): Promise<string[]> {
+  try {
+    const { hidden } = JSON.parse(await readFile(join(directory, REPORTS_FILE), 'utf8')) as { hidden?: unknown };
+    return Array.isArray(hidden) ? hidden.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function hideOffer(directory: string, utility: string): Promise<void> {
+  const hidden = new Set(await loadHiddenOffers(directory));
+  hidden.add(utility);
+  await mkdir(directory, { recursive: true, mode: 0o700 });
+  await writeAtomically(join(directory, REPORTS_FILE), JSON.stringify({ hidden: [...hidden] }));
 }
 
 const LOGIN_DATA_FILE = 'login-data.json';

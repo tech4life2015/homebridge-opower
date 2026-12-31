@@ -61,12 +61,29 @@
   .usage > details { margin-top: 0; }
   .usage > details[open] > summary { margin-bottom: 12px; }
   .support { font-size: .85rem; text-align: center; }
+  .usage .report { border-radius: 8px; padding: 14px 16px; margin: 12px 0; }
+  .usage .report.ok { background: #e8f5ec; border: 1px solid #8cc7a0; color: #14532d; }
+  .usage .report.bad { background: #fdecea; border: 1px solid #e5a59d; color: #7a1a10; }
+  .usage.dark .report.ok { background: #12301d; border-color: #2f6b43; color: #c9f0d4; }
+  .usage.dark .report.bad { background: #3a1512; border-color: #7d2a22; color: #ffd7d2; }
+  .usage .report h3 { font-size: 1rem; margin: 0 0 6px; color: inherit; }
+  .usage .report p { color: inherit; }
+  .usage .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .usage .removed { background: var(--grid); border-radius: 6px; padding: 8px 12px; color: var(--ink); }
+  .usage pre {
+    white-space: pre-wrap; word-break: break-word; background: #0f172a; color: #e5e7eb; border-radius: 6px;
+    padding: 12px; font-size: .8rem; max-height: 320px; overflow: auto; margin: 0 0 12px;
+  }
+  .usage textarea {
+    display: block; width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--grid); border-radius: 6px;
+    padding: 8px 10px; font-size: 1rem; margin-bottom: 4px; resize: vertical;
+  }
   .usage [hidden] { display: none; }
 </style>
 
 <section class="usage" id="beta-note" hidden>
   <h2>You're using a beta</h2>
-  <p>This test version adds utilities on SmartHub, Smart Meter Texas and MyMeter, plus FPL, DTE and Salt River Project. Utilities marked Beta are new and untested. Your existing setup keeps working as before. Please <a href="https://github.com/tech4life2015/homebridge-opower/blob/main/docs/utilities.md#check-a-utility" target="_blank" rel="noopener noreferrer">tell us how it went</a>, even when everything works, and never post your password.</p>
+  <p>This test version adds utilities on SmartHub, Smart Meter Texas and MyMeter, plus FPL, DTE and Salt River Project. Utilities marked Beta are new and untested. Your existing setup keeps working as before. After you sign in, this page offers a quick report of how it went, with your login and account details left out.</p>
 </section>
 
 <section class="usage" id="find">
@@ -87,6 +104,31 @@
 
 <section class="usage" id="login">
   <h2 id="login-title">Step 2: Sign in to your utility</h2>
+  <div class="report" id="report-box" role="status" hidden>
+    <h3 id="report-title"></h3>
+    <p id="report-body"></p>
+    <div class="actions" id="report-actions">
+      <button type="button" class="btn btn-primary" id="report-start"></button>
+      <button type="button" class="quiet" id="report-other"></button>
+    </div>
+    <p id="report-small">You'll see the whole report before anything is sent.</p>
+  </div>
+  <div id="report-review" hidden>
+    <h3>Check your report</h3>
+    <p>This is exactly what will be posted. Nothing is sent until you submit it on GitHub.</p>
+    <p class="removed"><strong>Already removed:</strong> your username or email, password, cookies, sign-in tokens, account and meter numbers, and address.</p>
+    <pre id="report-text"></pre>
+    <label for="report-note">Anything to add? (optional)</label>
+    <textarea id="report-note" rows="3"></textarea>
+    <p>Don't add your password, account number or address here.</p>
+    <div class="actions">
+      <a class="btn btn-primary" id="report-github" target="_blank" rel="noopener noreferrer">Open on GitHub</a>
+      <button type="button" class="quiet" id="report-copy">Copy report</button>
+      <button type="button" class="quiet" id="report-back">Back</button>
+    </div>
+    <p id="report-long" hidden>This report is too long to fill in by itself. Use Copy report, then paste it into the issue on GitHub.</p>
+    <p>Posting needs a free GitHub account. If GitHub doesn't open, use Copy report and paste it into a new issue.</p>
+  </div>
   <div class="state" id="login-state" hidden>
     <span class="pill" id="login-pill"></span>
     <span id="login-detail"></span>
@@ -115,6 +157,10 @@
       <p>The key your utility showed when you set up an authenticator app, not a 6-digit code. The plugin makes each code from it.</p>
     </div>
     <p><span id="password-note"></span> Your login is stored on your Homebridge server. After a change, save and restart Homebridge.</p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="connect">Save and connect</button>
+      <span id="connect-status" role="status"></span>
+    </div>
   </div>
   <div id="code-fields" hidden>
     <p id="code-intro">This utility sends a code the first time this server signs in, and again now and then. Enter your login above, then get a code here. After that, restart Homebridge.</p>
@@ -380,10 +426,6 @@
   const utilities = await homebridge.request('/utilities').catch(() => []);
   const picked = () => utilities.find(({ id }) => id === config.utility);
   const searchText = (utility) => [utility.name, utility.shortName, utility.platformLabel ?? '', ...utility.aliases].join(' ').toLowerCase();
-  const reportLink = () => Object.assign(document.createElement('a'), {
-    href: 'https://github.com/tech4life2015/homebridge-opower/blob/main/docs/utilities.md#check-a-utility',
-    target: '_blank', rel: 'noopener noreferrer', textContent: 'tell us how it went',
-  });
 
   const showUtility = () => {
     const utility = picked();
@@ -396,7 +438,7 @@
     }
     $('login-title').textContent = `Step 2: Sign in to ${utility?.name ?? 'your utility'}`;
     $('login-hint').textContent = utility
-      ? utility.signInHint ?? `Use the same ${utility.usernameLabel.toLowerCase()} and password as ${utility.website}.`
+      ? utility.signInHint ?? `Use the ${utility.usernameLabel.toLowerCase()} and password that you use to sign into your utility portal.`
       : 'Choose your utility in step 1 first.';
     $('password-note').textContent = utility?.passwordNote ?? '';
     $('password-fields').hidden = Boolean(utility?.noPassword);
@@ -411,9 +453,9 @@
       $('extra').value = config[field.key] ?? '';
     }
     $('utility-note').hidden = !utility || utility.tested;
-    $('utility-note').replaceChildren(...(utility?.beta
-      ? ['Beta: this utility is new in this test version and nobody has reported it working yet. Whether it works or not, please ', reportLink(), '.']
-      : ['Untested: nobody has reported this utility working yet. Whether it works or not, please ', reportLink(), '.']));
+    $('utility-note').textContent = utility?.beta
+      ? 'Beta: this utility is new in this version and nobody has confirmed it yet. After you sign in, you can let others know how it went.'
+      : 'Nobody has confirmed this utility yet. After you sign in, you can let others know how it went.';
     $('totp-fields').hidden = utility?.codes !== 'totp';
     $('code-fields').hidden = utility?.codes !== 'remembered';
   };
@@ -513,6 +555,131 @@
   if (lastSignIn) {
     showLogin(lastSignIn);
   }
+
+
+  // Reports: after a sign-in, offer a problem report on any failure, and a works report for
+  // utilities nobody has confirmed yet. People check the text, then submit it on GitHub themselves.
+  let report = null;
+  const name = () => report?.utilityName ?? picked()?.name ?? 'your utility';
+  const when = (seconds) => new Date(seconds * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+  const reason = () => report.error ?? report.failedDetail ?? 'no reason was given';
+  const showReport = (view, justConnected = false) => {
+    report = view;
+    $('report-review').hidden = true;
+    const box = $('report-box');
+    const works = view?.outcome === 'works';
+    // A confirmed utility that works needs no box, except as the answer to Save and connect.
+    box.hidden = !view || (works && !view.offer && !justConnected);
+    if (box.hidden) {
+      return;
+    }
+    box.classList.toggle('ok', works);
+    box.classList.toggle('bad', !works);
+    const offer = Boolean(view.offer);
+    $('report-actions').hidden = works && !offer;
+    $('report-small').hidden = works && !offer;
+    if (works) {
+      $('report-title').textContent = 'You\'re connected.';
+      $('report-body').textContent = offer
+        ? `Usage came through. Nobody has confirmed ${name()} yet, so you're one of the first to set it up. Letting others know it works helps the next person who picks it.`
+        : 'Usage came through. Restart Homebridge to start regular updates with this login.';
+      $('report-start').textContent = 'Let others know it works';
+      $('report-other').textContent = 'No thanks';
+      return;
+    }
+    const stopped = view.found === 'update' && view.lastGood;
+    $('report-title').textContent = stopped ? 'Usage stopped updating' : `Couldn't connect to ${name()}`;
+    const step = view.failedStep;
+    $('report-body').textContent = stopped
+      ? `Usage last came through ${when(view.lastGood)}. Since then: ${reason()}. A report shows exactly where it stops.`
+      : step === 'signin' && view.refused
+        ? `${name()} turned down the sign-in: ${reason()}. Check your details on its website and try again. If they're right and it still won't connect, send a report and it'll get looked at.`
+        : step === 'signin'
+          ? `The sign-in didn't go through: ${reason()}. If it keeps happening, send a report and it'll get looked at.`
+          : step === 'meters'
+            ? `Signed in, but this login has no electric account. If your account does have electric service, send a report and it'll get looked at.`
+            : `Signed in, but usage didn't come through: ${reason()}. A report shows exactly where it stopped.`;
+    $('report-start').textContent = 'Send a problem report';
+    $('report-other').textContent = stopped ? 'Try again now' : 'Try again';
+  };
+
+  let linkTimer;
+  let link = null;
+  const refreshLink = async () => {
+    link = await homebridge.request('/report/link', { note: $('report-note').value }).catch(() => null);
+    if (link) {
+      $('report-github').href = link.url;
+      $('report-long').hidden = !link.tooLong;
+    }
+  };
+  $('report-start').addEventListener('click', async () => {
+    $('report-box').hidden = true;
+    $('report-review').hidden = false;
+    $('report-text').textContent = report.text;
+    $('report-note').placeholder = report.outcome === 'works'
+      ? 'For example: readings match my utility\'s usage page.'
+      : 'For example: I can sign in on my utility\'s website with the same details.';
+    await refreshLink();
+    $('report-github').focus();
+  });
+  $('report-note').addEventListener('input', () => {
+    clearTimeout(linkTimer);
+    linkTimer = setTimeout(refreshLink, 300);
+  });
+  $('report-github').addEventListener('click', () => {
+    if (report?.outcome === 'works') {
+      // Offered once: after this, the page stops asking for this utility.
+      void homebridge.request('/report/hide').catch(() => undefined);
+    }
+  });
+  $('report-copy').addEventListener('click', async () => {
+    const note = $('report-note').value.trim();
+    const text = link?.text ?? report.text;
+    try {
+      await navigator.clipboard.writeText(note ? `${text}\n\nNote: ${note}` : text);
+      $('report-copy').textContent = 'Copied';
+    } catch {
+      // Some browsers block the clipboard inside the settings page, so select the text instead.
+      getSelection().selectAllChildren($('report-text'));
+      $('report-copy').textContent = 'Selected, press Copy';
+    }
+    setTimeout(() => { $('report-copy').textContent = 'Copy report'; }, 3000);
+  });
+  $('report-back').addEventListener('click', () => showReport(report, true));
+
+  const connect = async () => {
+    const button = $('connect');
+    button.disabled = true;
+    $('connect-status').textContent = 'Connecting…';
+    try {
+      await homebridge.updatePluginConfig([config, ...others]);
+      await homebridge.savePluginConfig();
+      const result = await homebridge.request('/connect', {
+        utility: config.utility, username: config.username, password: config.password, totpSecret: config.totpSecret,
+        host: config.host, link: config.link, accountNumber: config.accountNumber,
+      });
+      $('connect-status').textContent = result.ok ? 'Saved. Restart Homebridge to start regular updates.' : result.report ? '' : result.message ?? '';
+      showReport(result.report, true);
+      if (result.report) {
+        $('report-box').scrollIntoView({ block: 'nearest' });
+      }
+    } catch (error) {
+      $('connect-status').textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+  $('connect').addEventListener('click', connect);
+  $('report-other').addEventListener('click', async () => {
+    if (report?.outcome === 'works') {
+      await homebridge.request('/report/hide').catch(() => undefined);
+      $('report-box').hidden = true;
+      return;
+    }
+    $('login-fields').hidden = false;
+    await connect();
+  });
+  showReport(lastSignIn?.report ?? null);
 
   // Without a port, Homebridge picks one itself.
   const matter = await homebridge.request('/matter').catch(() => ({ mainBridge: false, paired: false }));

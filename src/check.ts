@@ -8,6 +8,7 @@ import { collect, type CollectorLog } from './collector.js';
 import { parseConfig } from './config.js';
 import type { BillForecast } from './opower/client.js';
 import type { FetchLike } from './opower/http.js';
+import type { SignInTrace } from './report.js';
 import { saveLoginData, type DayUsage } from './store.js';
 
 export interface CheckedAccount {
@@ -20,7 +21,7 @@ const silent: CollectorLog = { info: () => undefined, warn: () => undefined, deb
 
 /** Sign in and download one week of usage without keeping anything. Throws if the login does not work. */
 export async function checkLogin(
-  raw: Partial<PlatformConfig>, log = silent, fetchImpl?: FetchLike, loginData?: Record<string, unknown>,
+  raw: Partial<PlatformConfig>, log = silent, fetchImpl?: FetchLike, loginData?: Record<string, unknown>, trace?: SignInTrace,
 ): Promise<CheckedAccount[]> {
   const config = parseConfig({ ...raw, platform: 'Opower', historyDays: 7 });
   const directory = await mkdtemp(join(tmpdir(), 'opower-check-'));
@@ -28,7 +29,8 @@ export async function checkLogin(
     if (loginData) {
       await saveLoginData(directory, config.utility.id, config.username, loginData);
     }
-    const stores = await collect(config, [], directory, log, fetchImpl);
+    const stores = await collect(config, [], directory, log, fetchImpl, undefined, undefined, trace);
+    trace?.checkUsage(stores);
     return stores.map((store) => ({
       label: store.account.label,
       latestDay: store.latestCompleteDay() ?? null,

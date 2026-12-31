@@ -120,7 +120,10 @@ interface UtilityBase {
   website: string;
   /** Opower reports days in this IANA time zone. */
   timeZone: string;
-  /** True once someone reports that it works with a real account. Until then the plugin calls it untested. */
+  /**
+   * True once someone reports that it works with a real account. Until then the plugin calls it untested,
+   * and the settings page offers people a report that it works. Set in a release as reports come in.
+   */
   tested: boolean;
   /** One sentence about where the password goes, for the settings page. */
   passwordNote: string;

@@ -164,7 +164,7 @@ OPOWER_UTILITY=nipsco OPOWER_USERNAME='you@example.com' OPOWER_PASSWORD='your pa
 
 Use your utility's id from the tables. For Con Edison, Orange and Rockland or a SmartHub co-op with two-step sign-in, also set `OPOWER_TOTP_SECRET`. For **Another co-op on SmartHub**, also set `OPOWER_HOST` to your co-op's SmartHub address. For DTE, set `OPOWER_LINK` to your usage data link instead of a username and password. For Salt River Project, also set `OPOWER_ACCOUNT` to your account number. If your utility sends a code, `opower-check` asks where to send it and then for the code. Your shell may keep this command, and so your password, in its history.
 
-**In Homebridge**, install the plugin, choose your utility, save, and restart. If your utility sends codes, use **Send code** on the settings page first. For more detail in the log, turn on **Homebridge Debug Mode** in the Homebridge UI's settings and restart again.
+**In Homebridge**, install the plugin, choose your utility, enter your login and select **Save and connect**. The settings page signs in, downloads a week of usage and says whether it worked. If your utility sends codes, use **Send code** on the settings page first. Restart Homebridge afterwards to start regular updates. For more detail in the log, turn on **Homebridge Debug Mode** in the Homebridge UI's settings and restart again. (Save and connect is in the beta, `0.4.0-beta.2` and later. In earlier versions, save and restart instead.)
 
 A working sign-in looks like this in the log. The debug line appears only in debug mode:
 
@@ -179,6 +179,10 @@ A working sign-in looks like this in the log. The debug line appears only in deb
 A refused login says `rejected this username or password` and stops until Homebridge restarts, so that it cannot lock your account. Check that the same login works on your utility's website first.
 
 ### Tell us how it went
+
+In the beta, the settings page does this for you after **Save and connect**: it offers a problem report whenever a sign-in fails or usage stops coming through, and, for a utility nobody has confirmed yet, a report that it works. Each report shows exactly what it holds before anything is sent, with your login, account and meter numbers and address already removed, and opens on GitHub for you to submit.
+
+You can also report by hand:
 
 - **It works:** [report a working utility](https://github.com/tech4life2015/homebridge-opower/issues/new?template=utility-works.yml). After a report or two, the utility is marked working.
 - **It doesn't work:** [report a problem](https://github.com/tech4life2015/homebridge-opower/issues/new?template=utility-problem.yml).
