@@ -2,7 +2,7 @@
   "name": "homebridge-opower",
   "displayName": "Opower Energy",
   "type": "module",
-  "version": "0.4.0-beta.2",
+  "version": "0.4.0-beta.3",
   "description": "Homebridge plugin that adds your electric usage from Opower-backed utilities, such as Evergy, to Apple Home's Energy view through Matter. The beta adds SmartHub co-ops, Smart Meter Texas, MyMeter, FPL, DTE and SRP.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/tech4life2015/homebridge-opower#readme",
@@ -65,9 +65,9 @@
     "@types/node": "^22.0.0",
     "eslint": "^10.17.0",
     "homebridge": "^2.5.1",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.7",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2"
   }
 }
