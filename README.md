@@ -15,7 +15,7 @@ Your utility's electric usage in Apple Home.
 
 </div>
 
-Homebridge Opower signs in to your utility account, downloads your usage from Opower (the service behind many utilities' usage pages), and publishes it to Apple Home. It started as [Homebridge Evergy](https://github.com/tech4life2015/homebridge-evergy) and now covers 30 utilities.
+Homebridge Opower signs in to your utility account, downloads your electricity usage from Opower (the service behind many utilities' usage pages), and shows it in the Energy view of Apple Home (the Home app) through Matter. It started as [Homebridge Evergy](https://github.com/tech4life2015/homebridge-evergy) and now covers 30 utilities.
 
 > [!TIP]
 > **Evergy is the only utility reported working so far.** The other 29 stay **untested** until someone with an account reports back. If you use one, please [check it and tell us how it went](docs/utilities.md#check-a-utility), even when everything works.
@@ -44,12 +44,12 @@ Homebridge Opower signs in to your utility account, downloads your usage from Op
 | Utility | Sign-in code | Status |
 | --- | --- | --- |
 | Evergy | No | Working |
-| AEP Ohio, AEP Texas, Appalachian Power, Indiana Michigan Power, Kentucky Power, PSO, SWEPCO | No | Untested |
+| AEP Ohio, AEP Texas, Appalachian Power, Indiana Michigan Power, Kentucky Power, Public Service Company of Oklahoma (PSO), Southwestern Electric Power Company (SWEPCO) | No | Untested |
 | Burbank Water and Power, Clark Public Utilities, Glendale Water and Power, NIPSCO, Rhode Island Energy | No | Untested |
-| Duquesne Light, Puget Sound Energy, Lafayette Utilities System, SMECO | No | Untested |
-| Seattle City Light, SMUD, AES Indiana | No | Untested |
-| ComEd, BGE, PECO, Pepco, Delmarva Power, Atlantic City Electric | Yes, now and then | Untested |
-| PG&E, Eversource | On a new device | Untested |
+| Duquesne Light, Puget Sound Energy, Lafayette Utilities System, Southern Maryland Electric Cooperative (SMECO) | No | Untested |
+| Seattle City Light, Sacramento Municipal Utility District (SMUD), AES Indiana | No | Untested |
+| ComEd, Baltimore Gas and Electric (BGE), PECO, Pepco, Delmarva Power, Atlantic City Electric | Yes, now and then | Untested |
+| Pacific Gas and Electric (PG&E), Eversource | On a new device | Untested |
 | Con Edison, Orange and Rockland | With two-step sign-in on, from an authenticator key | Untested |
 
 [Utilities](docs/utilities.md) has the details, how to check yours, and what isn't supported. Your utility not listed? [Ask for it](https://github.com/tech4life2015/homebridge-opower/issues/new?template=add-utility.yml).
