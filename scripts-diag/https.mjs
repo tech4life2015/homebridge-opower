@@ -10,4 +10,7 @@ const post = (headers) => new Promise((done) => {
 });
 console.log('https, plugin headers ->', await post(base));
 await new Promise((d) => setTimeout(d, 3000));
-console.log('https, plus sec-fetch-mode cors ->', await post({ ...base, 'sec-fetch-mode': 'cors' }));
+console.log('https, accept-encoding identity ->', await post({ ...base, 'accept-encoding': 'identity' }));
+await new Promise((d) => setTimeout(d, 3000));
+const r = await fetch('https://myaccount.srpnet.com/myaccountapi/api/login/authorize', { method: 'POST', headers: { ...base, 'content-length': undefined, 'accept-encoding': 'identity' }, body });
+console.log('fetch, accept-encoding identity ->', r.status, (await r.text()).slice(0, 100).replace(/\s+/g, ' '));
