@@ -12,6 +12,17 @@ import type { SourceContext, UsageSource } from '../utilities/types.js';
 const API = 'https://myaccount.srpnet.com/myaccountapi/api';
 const WINDOW_DAYS = 30;
 
+/**
+ * SRP's site answers 403 "Access Denied" to requests that don't carry the headers its own web app
+ * sends. Node's fetch alone says it accepts any language ("*") and any type, with no referer, which
+ * SRP turns away. These match the headers the srpenergy library sends.
+ */
+const SRP_HEADERS: Record<string, string> = {
+  accept: 'application/json, text/plain, */*',
+  'accept-language': 'en-US,en;q=0.9',
+  referer: `${API}/`,
+};
+
 type Json = Record<string, unknown>;
 const asObject = (value: unknown): Json => (typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Json : {});
 const asList = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
@@ -52,7 +63,7 @@ export class SrpSource implements UsageSource {
     if (!accountNumber || !/^\d{9}$/.test(accountNumber)) {
       throw new AuthError('Set your 9-digit SRP account number in the plugin settings');
     }
-    const response = await http.request(`${API}/login/authorize`, { form: { username, password }, allowErrors: true });
+    const response = await http.request(`${API}/login/authorize`, { form: { username, password }, headers: SRP_HEADERS, allowErrors: true });
     if (response.status === 403) {
       await response.body?.cancel();
       throw new ServiceError('SRP turned the sign-in away, which it sometimes does to automated requests', 403);
@@ -69,7 +80,7 @@ export class SrpSource implements UsageSource {
     if (reply.message !== 'Log in successful.') {
       throw new AuthError('SRP rejected this username or password');
     }
-    const tokenResponse = await http.request(`${API}/login/antiforgerytoken`);
+    const tokenResponse = await http.request(`${API}/login/antiforgerytoken`, { headers: SRP_HEADERS });
     await tokenResponse.body?.cancel();
     const xsrf = await http.cookie(`${API}/`, 'xsrf-token');
     if (!xsrf) {
@@ -93,7 +104,7 @@ export class SrpSource implements UsageSource {
       try {
         reply = await this.http.json(`${API}/usage/hourlydetail?${new URLSearchParams({
           billaccount: this.account, beginDate: srpDate(start), endDate: srpDate(end),
-        })}`, { headers: { 'x-xsrf-token': this.xsrf } });
+        })}`, { headers: { ...SRP_HEADERS, 'x-xsrf-token': this.xsrf } });
       } catch (error) {
         if (byStart.size > 0 && error instanceof ServiceError) {
           complete = false;
