@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.4.0-beta.5
+
+A test version. Only people who pick it get it, and the settings you have keep working.
+
+- Salt River Project (SRP): signing in no longer ends with "SRP turned the sign-in away". SRP's site refused the kind of connection the plugin used to make, so the plugin now connects the way a web browser does.
+
 ## 0.4.0-beta.4
 
 A test version. Only people who pick it get it, and the settings you have keep working.

@@ -11,6 +11,11 @@ import type { SourceContext, UsageSource } from '../utilities/types.js';
 
 const API = 'https://myaccount.srpnet.com/myaccountapi/api';
 const WINDOW_DAYS = 30;
+/**
+ * SRP's bot protection answers "Access Denied" to the HTTP/1.1 requests Node's fetch makes, while
+ * HTTP/2 requests get a normal answer, so every SRP request goes over HTTP/2, as a browser's does.
+ */
+const HTTP2 = { http2: true } as const;
 
 type Json = Record<string, unknown>;
 const asObject = (value: unknown): Json => (typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Json : {});
@@ -52,7 +57,7 @@ export class SrpSource implements UsageSource {
     if (!accountNumber || !/^\d{9}$/.test(accountNumber)) {
       throw new AuthError('Set your 9-digit SRP account number in the plugin settings');
     }
-    const response = await http.request(`${API}/login/authorize`, { form: { username, password }, allowErrors: true });
+    const response = await http.request(`${API}/login/authorize`, { ...HTTP2, form: { username, password }, allowErrors: true });
     if (response.status === 403) {
       await response.body?.cancel();
       throw new ServiceError('SRP turned the sign-in away, which it sometimes does to automated requests', 403);
@@ -69,7 +74,7 @@ export class SrpSource implements UsageSource {
     if (reply.message !== 'Log in successful.') {
       throw new AuthError('SRP rejected this username or password');
     }
-    const tokenResponse = await http.request(`${API}/login/antiforgerytoken`);
+    const tokenResponse = await http.request(`${API}/login/antiforgerytoken`, HTTP2);
     await tokenResponse.body?.cancel();
     const xsrf = await http.cookie(`${API}/`, 'xsrf-token');
     if (!xsrf) {
@@ -93,7 +98,7 @@ export class SrpSource implements UsageSource {
       try {
         reply = await this.http.json(`${API}/usage/hourlydetail?${new URLSearchParams({
           billaccount: this.account, beginDate: srpDate(start), endDate: srpDate(end),
-        })}`, { headers: { 'x-xsrf-token': this.xsrf } });
+        })}`, { ...HTTP2, headers: { 'x-xsrf-token': this.xsrf } });
       } catch (error) {
         if (byStart.size > 0 && error instanceof ServiceError) {
           complete = false;
