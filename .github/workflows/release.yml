@@ -3,7 +3,7 @@ name: Release
 # Publishes when a merge changes the version in package.json.
 # main publishes stable versions (1.2.3) under npm's "latest" tag.
 # beta publishes test versions (1.2.3-beta.4) under npm's "beta" tag, so
-# only people who pick a beta get them. See CONTRIBUTING.md.
+# only people who pick a beta get them. See docs/releasing.md.
 on:
   push:
     branches: [main, beta]
