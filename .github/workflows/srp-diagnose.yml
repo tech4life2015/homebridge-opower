@@ -14,5 +14,5 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - name: Round 4, Node over HTTP/2, made-up login
-        run: node scripts-diag/h2.mjs
+      - name: Round 5, repeatability, made-up login
+        run: node scripts-diag/h2b.mjs
