@@ -21,6 +21,6 @@ export const myMeterUtilities: SourceUtility[] = [
   myMeter('garland', 'Garland Power & Light', 'Garland', 'utilities.garlandtx.gov', CHICAGO, ['City of Garland']),
   myMeter('kcbpu', 'Kansas City Board of Public Utilities', 'BPU', 'mymeter.bpu.com', CHICAGO, ['BPU', 'Kansas City, Kansas']),
   myMeter('rpu', 'Rochester Public Utilities', 'RPU', 'my.rpu.org', CHICAGO, ['RPU Connect']),
-  myMeter('ipl', 'Independence Power & Light', 'IPL', 'utilities.independencemo.gov', CHICAGO, ['City of Independence']),
+  myMeter('ipl', 'Independence Power & Light', 'IPL', 'indepmo.portal.mymeter.co', CHICAGO, ['City of Independence']),
   myMeter('whe', 'Wright-Hennepin Electric', 'Wright-Hennepin', 'mymeter.whe.org', CHICAGO, ['WH Electric']),
 ];
