@@ -15,7 +15,7 @@ Your utility's electric usage in Apple Home.
 
 </div>
 
-Homebridge Opower signs in to your utility account, downloads your usage from Opower (the service behind many utilities' usage pages), and publishes it to Apple Home. It started as [Homebridge Evergy](https://github.com/tech4life2015/homebridge-evergy) and now covers 30 utilities. The [beta](#try-a-beta) adds about 75 more: electric co-ops on SmartHub, Texas homes through Smart Meter Texas, utilities on MyMeter, and FPL, DTE and Salt River Project.
+Homebridge Opower signs in to your utility account, downloads your electricity usage from Opower (the service behind many utilities' usage pages), and shows it in the Energy view of Apple Home (the Home app) through Matter. It started as [Homebridge Evergy](https://github.com/tech4life2015/homebridge-evergy) and now covers 30 utilities. The [beta](#try-a-beta) adds about 75 more: electric co-ops on SmartHub, Texas homes through Smart Meter Texas, utilities on MyMeter, and FPL, DTE and Salt River Project.
 
 > [!TIP]
 > **Evergy is the only utility reported working so far.** The other 29 stay **untested** until someone with an account reports back. If you use one, please [check it and tell us how it went](docs/utilities.md#check-a-utility), even when everything works.
@@ -44,12 +44,12 @@ Homebridge Opower signs in to your utility account, downloads your usage from Op
 | Utility | Sign-in code | Status |
 | --- | --- | --- |
 | Evergy | No | Working |
-| AEP Ohio, AEP Texas, Appalachian Power, Indiana Michigan Power, Kentucky Power, PSO, SWEPCO | No | Untested |
+| AEP Ohio, AEP Texas, Appalachian Power, Indiana Michigan Power, Kentucky Power, Public Service Company of Oklahoma (PSO), Southwestern Electric Power Company (SWEPCO) | No | Untested |
 | Burbank Water and Power, Clark Public Utilities, Glendale Water and Power, NIPSCO, Rhode Island Energy | No | Untested |
-| Duquesne Light, Puget Sound Energy, Lafayette Utilities System, SMECO | No | Untested |
-| Seattle City Light, SMUD, AES Indiana | No | Untested |
-| ComEd, BGE, PECO, Pepco, Delmarva Power, Atlantic City Electric | Yes, now and then | Untested |
-| PG&E, Eversource | On a new device | Untested |
+| Duquesne Light, Puget Sound Energy, Lafayette Utilities System, Southern Maryland Electric Cooperative (SMECO) | No | Untested |
+| Seattle City Light, Sacramento Municipal Utility District (SMUD), AES Indiana | No | Untested |
+| ComEd, Baltimore Gas and Electric (BGE), PECO, Pepco, Delmarva Power, Atlantic City Electric | Yes, now and then | Untested |
+| Pacific Gas and Electric (PG&E), Eversource | On a new device | Untested |
 | Con Edison, Orange and Rockland | With two-step sign-in on, from an authenticator key | Untested |
 
 ### New in the beta
@@ -59,11 +59,20 @@ These come with the [beta](#try-a-beta) and are marked **Beta** in the settings 
 | Utility | How you sign in | Status |
 | --- | --- | --- |
 | 61 electric co-ops and city utilities on SmartHub, such as Pedernales, Cobb EMC and SECO Energy, plus any other SmartHub co-op by its address | The email and password from your co-op's website or the SmartHub app | Beta |
-| Oncor, CenterPoint and TNMP, through Smart Meter Texas | A free Smart Meter Texas account, separate from your electricity company's login | Beta |
-| Snohomish County PUD, Connexus Energy, Chugach Electric, Garland, Kansas City BPU, Rochester Public Utilities, Independence and Wright-Hennepin, on MyMeter | The email and password from your utility's site | Beta |
-| Florida Power & Light | Your fpl.com login | Beta |
+| Oncor, CenterPoint Energy and Texas-New Mexico Power (TNMP), through Smart Meter Texas | A free Smart Meter Texas account, separate from your electricity company's login | Beta |
+| Snohomish County PUD, Connexus Energy, Chugach Electric, Garland Power & Light, Kansas City Board of Public Utilities (BPU), Rochester Public Utilities, Independence Power & Light and Wright-Hennepin Electric, on MyMeter | The email and password from your utility's site | Beta |
+| Florida Power & Light (FPL) | Your fpl.com login | Beta |
 | DTE Energy | A Green Button share link from your DTE account, with no password | Beta |
-| Salt River Project | Your srpnet.com login and account number | Beta |
+| Salt River Project (SRP) | Your srpnet.com login and account number | Beta |
+
+<details>
+<summary>All 61 SmartHub co-ops and city utilities in the beta</summary>
+
+Appalachian Electric Cooperative, Arkansas Valley Electric Cooperative, Baldwin EMC, Benton PUD, Berkeley Electric Cooperative, Bluebonnet Electric Cooperative, Carroll Electric Cooperative, Cass County Electric Cooperative, Choptank Electric Cooperative, Clay Electric Cooperative, Cobb EMC, CORE Electric Cooperative, CoServ, Cowlitz PUD, Crow Wing Power, Cumberland Electric Membership Corporation, Delaware Electric Cooperative, DEMCO, East Central Energy, EnergyUnited, First Electric Cooperative, Flathead Electric Cooperative, Grayson-Collin Electric Cooperative, Great Lakes Energy, GVEC, Huntsville Utilities, Jackson EMC, Jackson Energy Cooperative, Lake Country Power, LCEC (Lee County Electric Cooperative), Lumbee River EMC, Matanuska Electric Association, Mid-Carolina Electric Cooperative, Middle Tennessee Electric, Minnesota Valley Electric Cooperative, Mountain View Electric Association, New Hampshire Electric Cooperative, NOVEC, Oklahoma Electric Cooperative, Ozarks Electric Cooperative, Peace River Electric Cooperative, Pedernales Electric Cooperative, Poudre Valley REA, Rappahannock Electric Cooperative, Sam Houston Electric Cooperative, Sawnee EMC, SECO Energy, Singing River Electric, SLEMCO, Snapping Shoals EMC, South Kentucky RECC, Southside Electric Cooperative, Tri-County Electric Cooperative (Texas), Trico Electric Cooperative, Trinity Valley Electric Cooperative, United Power, Volunteer Energy Cooperative, Wake Electric, Warren RECC, Washington-St. Tammany Electric Cooperative, Withlacoochee River Electric Cooperative.
+
+For a SmartHub co-op that isn't listed, choose **Another co-op on SmartHub** and enter the address you sign in at.
+
+</details>
 
 [Utilities](docs/utilities.md) has the details, how to check yours, and what isn't supported. Your utility not listed? [Ask for it](https://github.com/tech4life2015/homebridge-opower/issues/new?template=add-utility.yml).
 
