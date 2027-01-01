@@ -165,7 +165,6 @@ Your username and password stay in your Homebridge `config.json` and go only to 
 - [Utilities](docs/utilities.md)
 - [How it works](docs/how-it-works.md)
 - [Check a utility and report how it went](docs/utilities.md#check-a-utility)
-- [Contributing and releases](CONTRIBUTING.md), including how betas are published
 - [Report a problem](https://github.com/tech4life2015/homebridge-opower/issues/new/choose)
 
 ## Support this plugin
