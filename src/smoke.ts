@@ -8,7 +8,7 @@
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 
 import { AuthError, MfaRequired, ServiceError } from './opower/errors.js';
-import { describePath, HttpSession, type FetchLike } from './opower/http.js';
+import { defaultFetch, describePath, HttpSession, type FetchLike } from './opower/http.js';
 import { openSource } from './sources/index.js';
 import { LocalTime } from './time.js';
 import type { SourceContext, Utility } from './utilities/types.js';
@@ -115,7 +115,7 @@ function madeUpExtras(utility: Utility): Pick<SourceContext, 'time' | 'link' | '
 
 /** Run one utility's sign-in once with a made-up login. Never throws. */
 export async function smokeTestUtility(
-  utility: Utility, fetchImpl: FetchLike = fetch, timeoutMs = 120_000, login = madeUpLogin(),
+  utility: Utility, fetchImpl: FetchLike = defaultFetch, timeoutMs = 120_000, login = madeUpLogin(),
 ): Promise<SmokeResult> {
   const seen: Seen = { visited: [], lastWasBot: false };
   const http = new HttpSession(watching(fetchImpl, seen));

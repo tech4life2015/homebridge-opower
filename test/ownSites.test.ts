@@ -23,7 +23,7 @@ beforeEach(async () => {
 });
 afterEach(() => rm(directory, { recursive: true, force: true }));
 
-interface Call { url: URL; body: string; headers: Headers }
+interface Call { url: URL; body: string; headers: Headers; http2?: boolean }
 
 function fakeFpl(options: { territory?: string } = {}) {
   const calls: Call[] = [];
@@ -148,7 +148,7 @@ function fakeSrp() {
     const url = new URL(address);
     const body = String(init.body ?? '');
     const headers = new Headers(init.headers);
-    calls.push({ url, body, headers });
+    calls.push({ url, body, headers, http2: init.http2 });
     if (url.host !== 'myaccount.srpnet.com') {
       throw new Error(`Unexpected host ${url.host}`);
     }
@@ -197,6 +197,9 @@ describe('Salt River Project', () => {
     expect(store!.timeZone).toBe('America/Phoenix');
     const withPassword = fake.calls.filter((call) => call.body.includes('pass'));
     expect(withPassword.map((call) => call.url.pathname)).toEqual(['/myaccountapi/api/login/authorize']);
+    // SRP turns away HTTP/1.1, so every request asks for HTTP/2.
+    expect(fake.calls.length).toBeGreaterThan(2);
+    expect(fake.calls.every((call) => call.http2 === true)).toBe(true);
   });
 
   it('needs the account number and reports a refused login as permanent', async () => {

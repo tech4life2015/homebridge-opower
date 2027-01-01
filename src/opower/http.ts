@@ -1,13 +1,22 @@
 import { CookieJar } from 'tough-cookie';
 
 import { ServiceError } from './errors.js';
+import { http2Fetch } from './http2.js';
 
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36';
 const TIMEOUT_MS = 30_000;
 const MAX_REDIRECTS = 10;
 
-export type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
+export interface FetchInit extends RequestInit {
+  /** Ask for HTTP/2. Node's fetch ignores this; defaultFetch honours it. */
+  http2?: boolean;
+}
+
+export type FetchLike = (url: string, init: FetchInit) => Promise<Response>;
+
+/** Node's fetch, or HTTP/2 for a request that asks for it. */
+export const defaultFetch: FetchLike = (url, init) => (init.http2 ? http2Fetch(url, init) : fetch(url, init));
 
 export interface RequestOptions {
   headers?: Record<string, string>;
@@ -21,6 +30,8 @@ export interface RequestOptions {
   allowErrors?: boolean;
   /** Return a redirect instead of following it, e.g. to read a code from its address. */
   noRedirect?: boolean;
+  /** Speak HTTP/2, for a site whose bot protection turns away HTTP/1.1, the only kind Node's fetch speaks. */
+  http2?: boolean;
 }
 
 /** Headers that only the site they were meant for may see. */
@@ -41,7 +52,7 @@ export class HttpSession {
   /** Told the method, address and status of every request, for a sign-in report. Never the body or headers. */
   onExchange?: (method: string, url: URL, status?: number, error?: string) => void;
 
-  constructor(private readonly fetchImpl: FetchLike = fetch) {}
+  constructor(private readonly fetchImpl: FetchLike = defaultFetch) {}
 
   async request(url: string, options: RequestOptions = {}): Promise<Response> {
     let target = new URL(url);
@@ -60,7 +71,7 @@ export class HttpSession {
     this.lastChain = [];
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
       this.lastChain.push(target.href);
-      const response = await this.send(target, method, headers, body);
+      const response = await this.send(target, method, headers, body, options.http2);
       const location = response.headers.get('location');
       if (response.status >= 300 && response.status < 400 && location && !options.noRedirect) {
         await response.body?.cancel();
@@ -127,7 +138,7 @@ export class HttpSession {
     }
   }
 
-  private async send(url: URL, method: string, headers: Record<string, string>, body?: string): Promise<Response> {
+  private async send(url: URL, method: string, headers: Record<string, string>, body?: string, http2?: boolean): Promise<Response> {
     const cookie = await this.jar.getCookieString(url.href);
     let response: Response;
     try {
@@ -137,6 +148,7 @@ export class HttpSession {
         headers: cookie ? { ...headers, cookie } : headers,
         redirect: 'manual',
         signal: AbortSignal.timeout(TIMEOUT_MS),
+        ...(http2 ? { http2 } : {}),
       });
     } catch (error) {
       const cause = (error as { cause?: { code?: string } }).cause?.code;
