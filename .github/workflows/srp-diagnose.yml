@@ -14,16 +14,14 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - name: Try a few clients, once each, with a made-up login
+      - name: Narrow it down, once each, with a made-up login
         run: |
           UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36'
           A=https://myaccount.srpnet.com/myaccountapi/api/login/authorize
-          echo "== 1 curl GET sign-in page"; curl -s -o page.html -w '%{http_code} %{http_version}\n' -A "$UA" -H 'accept-language: en-US,en;q=0.9' https://myaccount.srpnet.com/power/login; head -c 400 page.html; echo
+          H=(-A "$UA" -H 'accept: application/json, text/plain, */*' -H 'accept-language: en-US,en;q=0.9' -H 'accept-encoding: gzip, deflate' -H 'referer: https://myaccount.srpnet.com/myaccountapi/api/')
+          D=(--data-urlencode 'username=nobody@example.com' --data-urlencode 'password=not-a-real-password')
+          echo "== 1 curl http1.1, node's headers incl sec-fetch-mode"; curl -s --http1.1 --compressed -o a.txt -w '%{http_code}\n' "${H[@]}" -H 'sec-fetch-mode: cors' "${D[@]}" "$A"; head -c 200 a.txt; echo
           sleep 3
-          echo "== 2 curl GET antiforgerytoken (no sign-in)"; curl -s -o t.html -w '%{http_code}\n' -A "$UA" -H 'accept: application/json, text/plain, */*' -H 'accept-language: en-US,en;q=0.9' https://myaccount.srpnet.com/myaccountapi/api/login/antiforgerytoken; head -c 400 t.html; echo
+          echo "== 2 curl http1.1, same without sec-fetch-mode"; curl -s --http1.1 --compressed -o b.txt -w '%{http_code}\n' "${H[@]}" "${D[@]}" "$A"; head -c 200 b.txt; echo
           sleep 3
-          echo "== 3 curl POST authorize, browser headers"; curl -s -o p.html -w '%{http_code}\n' -A "$UA" -H 'accept: application/json, text/plain, */*' -H 'accept-language: en-US,en;q=0.9' -H 'origin: https://myaccount.srpnet.com' -H 'referer: https://myaccount.srpnet.com/power/login' --data-urlencode 'username=nobody@example.com' --data-urlencode 'password=not-a-real-password' "$A"; head -c 600 p.html; echo
-          sleep 3
-          echo "== 4 python requests (srpenergy headers)"; python3 scripts-diag/py.py
-          sleep 3
-          echo "== 5 node fetch variants"; node scripts-diag/node.mjs
+          echo "== 3 node https module"; node scripts-diag/https.mjs
