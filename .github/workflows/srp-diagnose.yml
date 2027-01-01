@@ -14,17 +14,5 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - name: Round 3, one change at a time, made-up login
-        run: |
-          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36'
-          A=https://myaccount.srpnet.com/myaccountapi/api/login/authorize
-          H=(-A "$UA" -H 'accept: application/json, text/plain, */*' -H 'accept-language: en-US,en;q=0.9' -H 'referer: https://myaccount.srpnet.com/myaccountapi/api/')
-          D=(--data-urlencode 'username=nobody@example.com' --data-urlencode 'password=not-a-real-password')
-          t() { echo "== $1"; shift; curl -s -o o.txt -w '%{http_code} ' "$@" "${D[@]}" "$A"; head -c 90 o.txt | tr '\n' ' '; echo; sleep 3; }
-          t "control: curl http2, no accept-encoding" "${H[@]}"
-          t "curl http1.1, no accept-encoding" --http1.1 "${H[@]}"
-          t "curl http2, accept-encoding gzip, deflate" "${H[@]}" -H 'accept-encoding: gzip, deflate'
-          t "curl http2, accept-encoding gzip, deflate, br" "${H[@]}" -H 'accept-encoding: gzip, deflate, br'
-          t "curl http2, accept-encoding identity" "${H[@]}" -H 'accept-encoding: identity'
-          t "curl http1.1, accept-encoding identity" --http1.1 "${H[@]}" -H 'accept-encoding: identity'
-          echo "== node"; node scripts-diag/https.mjs
+      - name: Round 4, Node over HTTP/2, made-up login
+        run: node scripts-diag/h2.mjs
