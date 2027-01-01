@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.4.0-beta.4
+
+A test version. Only people who pick it get it, and the settings you have keep working.
+
+- Independence Power & Light: the plugin now signs in at the city's current account site, indepmo.portal.mymeter.co, since the old address now forwards there. Use the same email and password you use on that site.
+
 ## 0.4.0-beta.3
 
 A test version. Only people who pick it get it, and the settings you have keep working.

@@ -131,7 +131,7 @@ Some utilities run their account site on MyMeter. Sign in with the email and pas
 | Chugach Electric | `chugach` | myaccount.chugachelectric.com | Beta, untested |
 | Connexus Energy | `connexus` | myaccount.connexusenergy.com | Beta, untested |
 | Garland Power & Light | `garland` | utilities.garlandtx.gov | Beta, untested |
-| Independence Power & Light | `ipl` | utilities.independencemo.gov | Beta, untested |
+| Independence Power & Light | `ipl` | indepmo.portal.mymeter.co | Beta, untested |
 | Kansas City Board of Public Utilities | `kcbpu` | mymeter.bpu.com | Beta, untested |
 | Rochester Public Utilities | `rpu` | my.rpu.org | Beta, untested |
 | Snohomish County PUD | `snopud` | my.snopud.com | Beta, untested |
